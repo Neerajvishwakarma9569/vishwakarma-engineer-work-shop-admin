@@ -44,6 +44,9 @@ export default function Login() {
     setError("");
     setNotice("");
     setBusy(true);
+
+    
+
     try {
       const res = await login(form);
       if (res?.require2FA) {
@@ -96,6 +99,8 @@ export default function Login() {
       setBusy(false);
     }
   };
+
+  
 
   return (
     <div className="admin-login-wrapper">
