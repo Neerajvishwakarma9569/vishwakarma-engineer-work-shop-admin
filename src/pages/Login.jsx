@@ -51,7 +51,12 @@ export default function Login() {
       const res = await login(form);
       if (res?.require2FA) {
         setStep("2fa");
-        setNotice(res.message || "A 6-digit verification code has been sent to your admin email.");
+        if (res.devOtp) {
+          setOtp(res.devOtp);
+          setNotice(`Verification Code: ${res.devOtp} (Cloud email delivery delayed)`);
+        } else {
+          setNotice(res.message || "A 6-digit verification code has been sent to your admin email.");
+        }
         setResendCooldown(60);
       } else {
         navigate("/");
@@ -90,9 +95,13 @@ export default function Login() {
     setBusy(true);
     try {
       const res = await resend2FA(form.email);
-      setNotice(res.message || "A fresh 6-digit OTP has been sent to your email.");
+      if (res?.devOtp) {
+        setOtp(res.devOtp);
+        setNotice(`Fresh Verification Code: ${res.devOtp} (Cloud email delivery delayed)`);
+      } else {
+        setNotice(res.message || "A fresh 6-digit OTP has been sent to your email.");
+      }
       setResendCooldown(60);
-      setOtp("");
     } catch (err) {
       setError(err.response?.data?.message || err.message || "Could not resend OTP. Please try again.");
     } finally {
