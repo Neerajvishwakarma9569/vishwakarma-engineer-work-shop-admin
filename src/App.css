@@ -1,0 +1,23 @@
+.admin-app-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-page);
+}
+
+.admin-app-main {
+  margin-top: 64px;
+  margin-left: 260px;
+  flex: 1;
+  min-height: calc(100vh - 64px);
+  padding: 16px 24px 40px;
+  transition: margin-left 0.25s ease;
+  overflow-x: hidden;
+}
+
+@media (max-width: 1024px) {
+  .admin-app-main {
+    margin-left: 0;
+    padding: 12px 14px 30px;
+  }
+}

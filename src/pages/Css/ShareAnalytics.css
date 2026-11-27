@@ -1,0 +1,507 @@
+/* ==========================================================================
+   PRODUCT SHARES & SOCIAL ANALYTICS - ADMIN PANEL STYLES
+   Vishwakarma Engineer Workshop
+   ========================================================================== */
+
+.share-analytics-page {
+  padding-bottom: 40px;
+}
+
+.share-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.header-title-box h1 {
+  margin: 4px 0 6px;
+  font-size: 26px;
+  font-weight: 850;
+  color: var(--ink, #0c2142);
+  letter-spacing: -0.02em;
+}
+
+.header-title-box p {
+  margin: 0;
+  color: var(--muted, #64748b);
+  font-size: 13.5px;
+}
+
+.share-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid var(--line, #e2e8f0);
+  color: var(--ink, #0c2142);
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.share-refresh-btn:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.share-refresh-btn.spinning svg {
+  animation: spinShare 0.8s linear infinite;
+}
+
+@keyframes spinShare {
+  to { transform: rotate(360deg); }
+}
+
+/* ==========================================================================
+   1. STATS METRICS GRID
+   ========================================================================== */
+.share-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.share-stat-card {
+  background: #ffffff;
+  border: 1px solid var(--line, #e2e8f0);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.share-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(12, 33, 66, 0.08);
+}
+
+.share-stat-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-size: 22px;
+}
+
+.share-stat-icon.total {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.share-stat-icon.whatsapp {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.share-stat-icon.social {
+  background: #e0f2fe;
+  color: #0284c7;
+}
+
+.share-stat-icon.copylink {
+  background: #f3e8ff;
+  color: #9333ea;
+}
+
+.share-stat-data {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted, #64748b);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stat-value {
+  font-size: 26px;
+  font-weight: 850;
+  color: var(--ink, #0c2142);
+  line-height: 1.2;
+}
+
+.stat-sub {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 3px;
+}
+
+/* ==========================================================================
+   2. TOP PRODUCTS LEADERBOARD SECTION
+   ========================================================================== */
+.share-section-card {
+  background: #ffffff;
+  border: 1px solid var(--line, #e2e8f0);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 28px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.share-card-header {
+  padding: 16px 22px;
+  background: #f8fafc;
+  border-bottom: 1px solid var(--line, #e2e8f0);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.share-card-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink, #0c2142);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.share-badge-pill {
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  font-size: 11.5px;
+  font-weight: 750;
+}
+
+.share-table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.share-data-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.share-data-table th {
+  background: #ffffff;
+  padding: 12px 18px;
+  border-bottom: 1.5px solid var(--line, #e2e8f0);
+  color: var(--muted, #64748b);
+  font-weight: 750;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.share-data-table td {
+  padding: 14px 18px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+  color: #1e293b;
+}
+
+.share-data-table tr:hover td {
+  background: #fbfcfe;
+}
+
+/* Product cell format */
+.table-product-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.table-product-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.table-product-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.table-product-meta strong {
+  font-size: 13.5px;
+  color: var(--ink, #0c2142);
+}
+
+.table-product-meta span {
+  font-size: 11px;
+  color: #64748b;
+}
+
+/* User cell format */
+.table-user-cell {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-name-tag {
+  font-weight: 750;
+  color: #0f172a;
+}
+
+.user-email-tag {
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.user-role-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin-top: 3px;
+  width: fit-content;
+}
+
+.user-role-badge.registered {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.user-role-badge.guest {
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
+}
+
+/* Platform Tag Pills */
+.platform-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 750;
+  text-transform: capitalize;
+}
+
+.platform-tag.whatsapp {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.platform-tag.facebook {
+  background: #dbeafe;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+.platform-tag.twitter {
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+}
+
+.platform-tag.telegram {
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+
+.platform-tag.linkedin {
+  background: #e0e7ff;
+  color: #4338ca;
+  border: 1px solid #c7d2fe;
+}
+
+.platform-tag.copy_link {
+  background: #f3e8ff;
+  color: #7e22ce;
+  border: 1px solid #e9d5ff;
+}
+
+.platform-tag.native_share {
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+
+.platform-tag.email {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+/* Share count badge in table */
+.share-metric-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #fef3c7;
+  color: #92400e;
+  font-weight: 800;
+  font-size: 12.5px;
+}
+
+/* ==========================================================================
+   3. FILTERS BAR FOR LOGS
+   ========================================================================== */
+.share-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 22px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--line, #e2e8f0);
+  flex-wrap: wrap;
+}
+
+.share-search-input-wrap {
+  flex: 1;
+  min-width: 240px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0 12px;
+  height: 40px;
+}
+
+.share-search-input-wrap input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 13px;
+  color: #1e293b;
+}
+
+.share-filter-select {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+/* Pagination Row */
+.share-pagination-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 22px;
+  background: #f8fafc;
+  border-top: 1px solid var(--line, #e2e8f0);
+  font-size: 13px;
+  color: var(--muted, #64748b);
+}
+
+.pagination-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-page {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  color: #334155;
+  transition: all 0.15s ease;
+}
+
+.btn-page:hover:not(:disabled) {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.btn-page:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.table-delete-btn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  padding: 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.table-delete-btn:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.share-empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--muted, #64748b);
+}
+
+.share-empty-state p {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+/* ==========================================================================
+   RESPONSIVE (TABLET & MOBILE)
+   ========================================================================== */
+@media (max-width: 1040px) {
+  .share-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .share-stats-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .share-page-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .share-filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 14px;
+  }
+  .share-search-input-wrap,
+  .share-filter-select {
+    width: 100%;
+  }
+  .share-card-header {
+    padding: 12px 14px;
+  }
+}

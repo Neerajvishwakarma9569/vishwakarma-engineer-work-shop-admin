@@ -1,0 +1,154 @@
+.tracking-timeline {
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 14px;
+}
+
+.tracking-cancelled {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  color: #b91c1c;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+
+.tracking-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px;
+}
+
+.tracking-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 6px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+
+.tracking-step-complete {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+
+.tracking-step-complete .tracking-step-icon {
+  background: #22c55e;
+  color: #fff;
+}
+
+.tracking-step-current {
+  border-color: var(--gold);
+  background: #fffbeb;
+}
+
+.tracking-step-current .tracking-step-icon {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.tracking-step-pending {
+  opacity: 0.6;
+}
+
+.tracking-step-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #e2e8f0;
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.tracking-step-copy {
+  display: flex;
+  flex-direction: column;
+}
+
+.tracking-step-copy strong {
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.tracking-step-copy small {
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.tracking-history {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+.tracking-history h3 {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+
+.tracking-history ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tracking-history li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12px;
+  position: relative;
+}
+
+.tracking-history-marker {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.tracking-history li strong {
+  display: block;
+  color: var(--ink);
+}
+
+.tracking-history li p {
+  margin: 2px 0;
+  color: #475569;
+}
+
+.tracking-history li small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.tracking-history-empty {
+  font-size: 12px;
+  color: var(--muted);
+  font-style: italic;
+  margin: 0;
+}
