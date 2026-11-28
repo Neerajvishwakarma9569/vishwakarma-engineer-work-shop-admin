@@ -51,12 +51,8 @@ export default function Login() {
       const res = await login(form);
       if (res?.require2FA) {
         setStep("2fa");
-        if (res.devOtp) {
-          setOtp(res.devOtp);
-          setNotice(`Verification Code: ${res.devOtp} (Cloud email delivery delayed)`);
-        } else {
-          setNotice(res.message || "A 6-digit verification code has been sent to your admin email.");
-        }
+        setOtp("");
+        setNotice(res.message || `A 6-digit verification code has been sent to your email (${form.email}). Please enter it below.`);
         setResendCooldown(60);
       } else {
         navigate("/");
@@ -71,7 +67,7 @@ export default function Login() {
   const handleOtpSubmit = async (e) => {
     e.preventDefault();
     if (!otp || otp.trim().length !== 6) {
-      setError("Please enter the complete 6-digit verification code.");
+      setError("Please enter the complete 6-digit verification code sent to your email.");
       return;
     }
 
@@ -82,7 +78,7 @@ export default function Login() {
       await verify2FA({ email: form.email, otp: otp.trim() });
       navigate("/");
     } catch (err) {
-      setError(err.response?.data?.message || err.message || "Invalid or expired OTP. Please try again.");
+      setError(err.response?.data?.message || err.message || "Invalid or expired OTP. Please check the code in your email and try again.");
     } finally {
       setBusy(false);
     }
@@ -95,12 +91,8 @@ export default function Login() {
     setBusy(true);
     try {
       const res = await resend2FA(form.email);
-      if (res?.devOtp) {
-        setOtp(res.devOtp);
-        setNotice(`Fresh Verification Code: ${res.devOtp} (Cloud email delivery delayed)`);
-      } else {
-        setNotice(res.message || "A fresh 6-digit OTP has been sent to your email.");
-      }
+      setOtp("");
+      setNotice(res.message || `A fresh 6-digit verification code has been sent to your email (${form.email}).`);
       setResendCooldown(60);
     } catch (err) {
       setError(err.response?.data?.message || err.message || "Could not resend OTP. Please try again.");

@@ -319,19 +319,20 @@ export default function Invoices() {
     }
   }, [creditNoteSearch]);
 
-  // Initial Load
+  // Initial Load - load core settings and dashboard data first
   useEffect(() => {
     loadInvoices();
     loadDashboard();
     loadSettings();
-    loadProducts();
-  }, [loadInvoices, loadDashboard, loadSettings, loadProducts]);
+  }, [loadInvoices, loadDashboard, loadSettings]);
 
+  // Tab-specific lazy data loading for fast page transitions
   useEffect(() => {
     if (activeTab === "customers") loadCustomers();
     if (activeTab === "creditNotes") loadCreditNotes();
     if (activeTab === "dashboard") loadDashboard();
-  }, [activeTab, loadCustomers, loadCreditNotes, loadDashboard]);
+    if (activeTab === "create" && catalogProducts.length === 0) loadProducts();
+  }, [activeTab, loadCustomers, loadCreditNotes, loadDashboard, loadProducts, catalogProducts.length]);
 
   // ================= 2. BILLING CALCULATIONS (CLIENT LIVE PREVIEW) =================
 
