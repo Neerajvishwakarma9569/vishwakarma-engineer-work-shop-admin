@@ -35,12 +35,16 @@ function AdminLayout() {
           <Route path="/product" element={<Navigate to="/products" replace />} />
           <Route path="/shares" element={<ShareAnalytics />} />
           <Route path="/orders" element={<Orders />} />
+          <Route path="/order" element={<Navigate to="/orders" replace />} />
+          <Route path="/returns" element={<Navigate to="/returns-refunds" replace />} />
           <Route path="/returns-refunds" element={<ReturnRefundManagement />} />
           <Route path="/archived-orders" element={<ArchivedOrders />} />
           <Route path="/offline-sales" element={<OfflineSales />} />
           <Route path="/inventory" element={<Inventory />} />
           <Route path="/invoices" element={<Invoices />} />
+          <Route path="/invoice" element={<Navigate to="/invoices" replace />} />
           <Route path="/quotations" element={<Quotations />} />
+          <Route path="/quotation" element={<Navigate to="/quotations" replace />} />
           <Route path="/reviews" element={<Reviews />} />
           <Route path="/workers" element={<WorkerManagement />} />
           <Route path="/staff" element={<AdminWorkers />} />
