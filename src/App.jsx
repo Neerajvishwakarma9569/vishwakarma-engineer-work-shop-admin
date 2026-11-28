@@ -43,6 +43,7 @@ function AdminLayout() {
           <Route path="/inventory" element={<Inventory />} />
           <Route path="/invoices" element={<Invoices />} />
           <Route path="/invoice" element={<Navigate to="/invoices" replace />} />
+          <Route path="/billing" element={<Navigate to="/invoices" replace />} />
           <Route path="/quotations" element={<Quotations />} />
           <Route path="/quotation" element={<Navigate to="/quotations" replace />} />
           <Route path="/reviews" element={<Reviews />} />

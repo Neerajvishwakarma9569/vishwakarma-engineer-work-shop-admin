@@ -35,7 +35,7 @@ export default function Sidebar({ isOpen, onClose }) {
     { label: "Product Shares", path: "/shares", icon: Share2 },
     { label: "Orders", path: "/orders", icon: ClipboardList },
     { label: "Returns & Refunds", path: "/returns-refunds", icon: RotateCcw },
-    { label: "Invoices", path: "/invoices", icon: FileText },
+    { label: "Billing & Invoices", path: "/invoices", icon: FileText },
     { label: "Quotations", path: "/quotations", icon: Calculator },
     { label: "Cancelled", path: "/archived-orders", icon: Archive },
     { label: "Offline Sales", path: "/offline-sales", icon: IndianRupee },
