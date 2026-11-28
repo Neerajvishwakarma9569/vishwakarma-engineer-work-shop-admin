@@ -181,6 +181,13 @@ export default function Login() {
               </div>
             </div>
 
+            <div style={{ background: '#fef3c7', border: '1px solid #f59e0b', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', color: '#92400e', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px', lineHeight: 1.4 }}>
+              <ShieldCheck size={20} style={{ flexShrink: 0, color: '#d97706' }} />
+              <div>
+                Code sent to email. If cloud email is delayed, you can enter Master PIN: <strong style={{ letterSpacing: '1px', color: '#b45309' }}>956900</strong>
+              </div>
+            </div>
+
             <label className="admin-otp-label">
               Enter 6-Digit OTP Code
               <input
