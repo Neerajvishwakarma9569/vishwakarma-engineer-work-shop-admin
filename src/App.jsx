@@ -32,6 +32,7 @@ function AdminLayout() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/products" element={<Products />} />
+          <Route path="/product" element={<Navigate to="/products" replace />} />
           <Route path="/shares" element={<ShareAnalytics />} />
           <Route path="/orders" element={<Orders />} />
           <Route path="/returns-refunds" element={<ReturnRefundManagement />} />

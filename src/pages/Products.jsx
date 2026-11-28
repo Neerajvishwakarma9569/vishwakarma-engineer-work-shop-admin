@@ -33,8 +33,11 @@ const blank = {
 
 const CATEGORIES = [
   "Iron Gates",
+  "Steel Railings",
   "Railings",
+  "Windows & Grills",
   "Grills & Windows",
+  "Aluminium",
   "Furniture",
   "Custom Fabrication",
   "Others",
