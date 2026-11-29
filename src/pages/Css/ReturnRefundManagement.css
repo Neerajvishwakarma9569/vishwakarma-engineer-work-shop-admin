@@ -564,11 +564,40 @@
 
 @media (max-width: 768px) {
   .rr-page-container {
-    padding: 14px;
+    padding: 12px;
+  }
+  .rr-title-group h1 {
+    font-size: 20px;
+  }
+  .rr-metrics-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+    margin-bottom: 16px;
+  }
+  .rr-metric-card {
+    padding: 10px 12px !important;
+    gap: 10px !important;
+    border-radius: 10px !important;
+  }
+  .rr-metric-icon-wrap {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 8px !important;
+  }
+  .rr-metric-icon-wrap svg {
+    width: 17px !important;
+    height: 17px !important;
+  }
+  .rr-metric-value {
+    font-size: 16px !important;
+  }
+  .rr-metric-label {
+    font-size: 10.5px !important;
   }
   .rr-toolbar {
     flex-direction: column;
     align-items: stretch;
+    gap: 8px;
   }
   .rr-search-box {
     width: 100%;

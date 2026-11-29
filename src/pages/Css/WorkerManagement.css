@@ -304,9 +304,21 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
   .worker-stats {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+    margin-bottom: 18px;
+  }
+  .worker-stat {
+    padding: 10px 12px !important;
+    border-radius: 10px !important;
+  }
+  .worker-stat-label {
+    font-size: 10.5px !important;
+  }
+  .worker-stat-value {
+    font-size: 16px !important;
   }
 }
 

@@ -842,3 +842,26 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 768px) {
+  .quotations-summary-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+  }
+  .quo-stat-card {
+    padding: 10px 12px !important;
+    gap: 8px !important;
+    border-radius: 10px !important;
+  }
+  .quo-stat-card svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+  .quo-stat-card .stat-val {
+    font-size: 15px !important;
+  }
+  .quo-stat-card .stat-lbl,
+  .quo-stat-card .stat-label {
+    font-size: 10.5px !important;
+  }
+}

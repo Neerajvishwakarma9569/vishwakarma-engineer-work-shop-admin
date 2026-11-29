@@ -443,29 +443,125 @@
   }
 }
 
-@media (max-width: 640px) {
-  .order-manage-card-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    padding: 12px 14px;
+@media (max-width: 768px) {
+  .orders-toolbar {
+    gap: 10px;
+    margin-bottom: 16px;
   }
-  .order-info-left, .order-info-right {
+  .orders-search-input {
+    min-width: 100%;
     width: 100%;
+  }
+  .order-status-tabs {
+    width: 100%;
+    padding-bottom: 6px;
+  }
+  .order-tab-btn {
+    padding: 6px 10px;
+    font-size: 11.5px;
+    border-radius: 6px;
+  }
+  .orders-cards-list {
+    gap: 12px;
+  }
+  .order-manage-card {
+    border-radius: 12px;
+  }
+  .order-manage-card-header {
+    flex-direction: row;
+    align-items: center;
     justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .order-info-left {
+    gap: 6px;
+  }
+  .order-tag-num {
+    font-size: 13.5px;
+  }
+  .order-date-text {
+    font-size: 11px;
+  }
+  .order-info-right {
+    gap: 6px;
+  }
+  .order-info-right .status-badge {
+    padding: 2px 6px;
+    font-size: 10px;
   }
   .order-manage-body {
-    padding: 14px;
-    gap: 14px;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .customer-info-box {
+    padding: 10px 12px;
+    border-radius: 8px;
+  }
+  .customer-header {
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .customer-contact, .customer-email, .customer-addr {
+    font-size: 11.5px;
+    margin: 3px 0;
+  }
+  .order-items-grid {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .ordered-product-card {
+    padding: 8px 10px;
+    gap: 10px;
+    border-radius: 8px;
+  }
+  .ordered-product-thumb-wrap {
+    width: 52px;
+    height: 52px;
+    border-radius: 6px;
+  }
+  .ordered-product-title {
+    font-size: 12.5px;
+  }
+  .ordered-product-cat {
+    font-size: 10px;
+  }
+  .ordered-price-tag {
+    font-size: 12px;
   }
   .order-manage-card-footer {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
-    padding: 12px 14px;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .order-footer-left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .order-total-sum {
+    font-size: 14.5px;
+  }
+  .order-quick-status {
+    width: 100%;
   }
   .order-quick-status select {
     width: 100%;
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+  .order-card-actions {
+    width: 100%;
+    display: flex;
+    gap: 6px;
+  }
+  .order-card-actions .btn {
+    flex: 1;
+    text-align: center;
+    justify-content: center;
+    padding: 7px 10px;
+    font-size: 11.5px;
   }
   .tracking-modal {
     width: 95vw;

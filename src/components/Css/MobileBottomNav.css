@@ -1,0 +1,124 @@
+/* ==========================================================================
+   📱 MOBILE BOTTOM APP NAVIGATION - VISHWAKARMA ADMIN CONTROL
+   Provides a native mobile app bar experience for tablets & phones
+   ========================================================================== */
+
+.mobile-app-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-app-bottom-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: rgba(8, 23, 46, 0.96);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1.5px solid rgba(245, 158, 11, 0.4);
+    box-shadow: 0 -4px 22px rgba(0, 0, 0, 0.35);
+    z-index: 95;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .bottom-nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 100%;
+    color: #94a3b8;
+    background: transparent;
+    border: none;
+    text-decoration: none;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .bottom-nav-item:active {
+    transform: scale(0.94);
+  }
+
+  .nav-icon-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 28px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+  }
+
+  .nav-label {
+    letter-spacing: -0.2px;
+  }
+
+  /* Active States with Vibrant App-Theme Colors */
+  .bottom-nav-item.active {
+    color: #ffffff;
+  }
+
+  .bottom-nav-item.active.gold {
+    color: #fbbf24;
+  }
+  .bottom-nav-item.active.gold .nav-icon-wrap {
+    background: rgba(245, 158, 11, 0.2);
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.3);
+  }
+
+  .bottom-nav-item.active.amber {
+    color: #fb923c;
+  }
+  .bottom-nav-item.active.amber .nav-icon-wrap {
+    background: rgba(249, 115, 22, 0.2);
+    box-shadow: 0 0 12px rgba(249, 115, 22, 0.3);
+  }
+
+  .bottom-nav-item.active.blue {
+    color: #38bdf8;
+  }
+  .bottom-nav-item.active.blue .nav-icon-wrap {
+    background: rgba(56, 189, 248, 0.2);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+  }
+
+  .bottom-nav-item.active.emerald {
+    color: #34d399;
+  }
+  .bottom-nav-item.active.emerald .nav-icon-wrap {
+    background: rgba(52, 211, 153, 0.2);
+    box-shadow: 0 0 12px rgba(52, 211, 153, 0.3);
+  }
+
+  .bottom-nav-item.active.purple {
+    color: #c084fc;
+  }
+  .bottom-nav-item.active.purple .nav-icon-wrap {
+    background: rgba(192, 132, 252, 0.2);
+    box-shadow: 0 0 12px rgba(192, 132, 252, 0.3);
+  }
+
+  /* Active Dot Indicator */
+  .bottom-nav-item.active::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 6px currentColor;
+  }
+}

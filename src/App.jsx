@@ -5,6 +5,7 @@ import { LanguageProvider } from "./context/LanguageContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
+import MobileBottomNav from "./components/MobileBottomNav";
 import "./App.css";
 
 // Lazy-loaded routes for lightning-fast page loading and code splitting
@@ -73,6 +74,7 @@ function AdminLayout() {
           </Routes>
         </Suspense>
       </main>
+      <MobileBottomNav sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
     </div>
   );
 }

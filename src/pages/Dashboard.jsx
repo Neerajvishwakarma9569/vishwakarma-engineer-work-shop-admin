@@ -14,6 +14,10 @@ import {
   XCircle,
   ArrowRight,
   RefreshCw,
+  FileText,
+  Calculator,
+  RotateCcw,
+  Sparkles,
 } from "lucide-react";
 import api from "../services/api";
 import "./Css/Dashboard.css";
@@ -106,7 +110,10 @@ export default function Dashboard() {
     <main className="dashboard-page container section">
       <div className="dashboard-header">
         <div className="page-heading">
-          <span className="eyebrow">WORKSHOP OVERVIEW</span>
+          <div className="dashboard-eyebrow-row">
+            <span className="eyebrow"><Sparkles size={13} /> WORKSHOP OVERVIEW</span>
+            <span className="mobile-app-live-indicator">● LIVE ACTIVE</span>
+          </div>
           <h1>Admin Dashboard</h1>
           <p>Real-time analytics, order tracking, inventory, and workshop management.</p>
         </div>
@@ -121,52 +128,76 @@ export default function Dashboard() {
       </div>
 
       <section className="dashboard-finance-grid" aria-label="Financial and order statistics">
-        <div className="finance-card">
-          <span className="finance-label">Online Earnings</span>
+        <div className="finance-card card-blue">
+          <span className="finance-label">
+            <span className="card-dot blue" />
+            <IndianRupee size={13} /> Online Earnings
+          </span>
           <strong className="finance-value">{formatCurrency(metrics.onlineEarning)}</strong>
-          <small className="finance-sub">Razorpay & Online</small>
+          <small className="finance-sub">Razorpay & UPI</small>
         </div>
-        <div className="finance-card">
-          <span className="finance-label">Offline Earnings</span>
+        <div className="finance-card card-emerald">
+          <span className="finance-label">
+            <span className="card-dot emerald" />
+            <IndianRupee size={13} /> Offline Earnings
+          </span>
           <strong className="finance-value">{formatCurrency(metrics.offlineEarning)}</strong>
           <small className="finance-sub">Direct cash & workshop</small>
         </div>
-        <div className="finance-card highlight">
-          <span className="finance-label">Total Revenue</span>
+        <div className="finance-card card-gold highlight">
+          <span className="finance-label">
+            <span className="card-dot gold" />
+            <TrendingUp size={13} /> Total Revenue
+          </span>
           <strong className="finance-value">{formatCurrency(metrics.totalEarning)}</strong>
           <small className="finance-sub">Gross revenue combined</small>
         </div>
-        <div className={`finance-card ${metrics.profit < 0 ? "loss" : "profit"}`}>
-          <span className="finance-label">{metrics.profit < 0 ? "Net Loss" : "Net Profit"}</span>
+        <div className={`finance-card ${metrics.profit < 0 ? "card-rose loss" : "card-profit profit"}`}>
+          <span className="finance-label">
+            <span className={`card-dot ${metrics.profit < 0 ? "rose" : "emerald"}`} />
+            <TrendingUp size={13} /> {metrics.profit < 0 ? "Net Loss" : "Net Profit"}
+          </span>
           <strong className="finance-value">{formatCurrency(Math.abs(metrics.profit))}</strong>
           <small className="finance-sub">Revenue minus costs</small>
         </div>
-        <div className="finance-card">
-          <span className="finance-label"><Clock size={14} /> Pending</span>
+        <div className="finance-card card-amber">
+          <span className="finance-label">
+            <span className="card-dot amber" />
+            <Clock size={13} /> Pending Orders
+          </span>
           <strong className="finance-value">{metrics.pending}</strong>
           <small className="finance-sub">Awaiting confirmation</small>
         </div>
-        <div className="finance-card">
-          <span className="finance-label"><TrendingUp size={14} /> Confirmed</span>
+        <div className="finance-card card-sky">
+          <span className="finance-label">
+            <span className="card-dot sky" />
+            <TrendingUp size={13} /> Confirmed
+          </span>
           <strong className="finance-value">{metrics.confirmed}</strong>
-          <small className="finance-sub">In progress</small>
+          <small className="finance-sub">In workshop progress</small>
         </div>
-        <div className="finance-card">
-          <span className="finance-label"><CheckCircle2 size={14} /> Delivered</span>
+        <div className="finance-card card-teal">
+          <span className="finance-label">
+            <span className="card-dot teal" />
+            <CheckCircle2 size={13} /> Delivered
+          </span>
           <strong className="finance-value">{metrics.completed}</strong>
           <small className="finance-sub">Successfully fulfilled</small>
         </div>
-        <div className="finance-card">
-          <span className="finance-label"><XCircle size={14} /> Cancelled</span>
+        <div className="finance-card card-rose">
+          <span className="finance-label">
+            <span className="card-dot rose" />
+            <XCircle size={13} /> Cancelled
+          </span>
           <strong className="finance-value">{metrics.cancelled}</strong>
           <small className="finance-sub">Orders & archived</small>
         </div>
       </section>
 
       <section className="dashboard-modules-grid">
-        <div className="module-card">
+        <div className="module-card card-theme-amber">
           <div className="module-header">
-            <div className="module-icon-wrap" style={{ background: "#e0f2fe", color: "#0369a1" }}>
+            <div className="module-icon-wrap" style={{ background: "#fef3c7", color: "#d97706" }}>
               <Package size={22} />
             </div>
             <div>
@@ -181,9 +212,9 @@ export default function Dashboard() {
           </Link>
         </div>
 
-        <div className="module-card">
+        <div className="module-card card-theme-blue">
           <div className="module-header">
-            <div className="module-icon-wrap" style={{ background: "#fef3c7", color: "#b45309" }}>
+            <div className="module-icon-wrap" style={{ background: "#e0f2fe", color: "#0284c7" }}>
               <ClipboardList size={22} />
             </div>
             <div>
@@ -198,26 +229,60 @@ export default function Dashboard() {
           </Link>
         </div>
 
-        <div className="module-card">
+        <div className="module-card card-theme-emerald">
           <div className="module-header">
-            <div className="module-icon-wrap" style={{ background: "#fee2e2", color: "#b91c1c" }}>
-              <Archive size={22} />
+            <div className="module-icon-wrap" style={{ background: "#d1fae5", color: "#059669" }}>
+              <FileText size={22} />
             </div>
             <div>
-              <h3>Cancelled Archive</h3>
-              <p>{archivedOrders.length} archived orders</p>
+              <h3>Invoices & Billing</h3>
+              <p>GST invoices & receipts</p>
             </div>
           </div>
-          <p className="module-desc">Review customer cancellation snapshots, edit details or permanently remove.</p>
-          <Link to="/archived-orders" className="module-link">
-            <span>View Archive</span>
+          <p className="module-desc">Generate professional tax invoices, bill customers and track outstanding dues.</p>
+          <Link to="/invoices" className="module-link">
+            <span>Manage Invoices</span>
             <ArrowRight size={16} />
           </Link>
         </div>
 
-        <div className="module-card">
+        <div className="module-card card-theme-purple">
           <div className="module-header">
-            <div className="module-icon-wrap" style={{ background: "#dcfce7", color: "#15803d" }}>
+            <div className="module-icon-wrap" style={{ background: "#f3e8ff", color: "#7c3aed" }}>
+              <Calculator size={22} />
+            </div>
+            <div>
+              <h3>Workshop Quotations</h3>
+              <p>Custom project estimates</p>
+            </div>
+          </div>
+          <p className="module-desc">Create fast cost estimates, quotes, and calculate material requirements for clients.</p>
+          <Link to="/quotations" className="module-link">
+            <span>Manage Quotes</span>
+            <ArrowRight size={16} />
+          </Link>
+        </div>
+
+        <div className="module-card card-theme-rose">
+          <div className="module-header">
+            <div className="module-icon-wrap" style={{ background: "#fee2e2", color: "#e11d48" }}>
+              <RotateCcw size={22} />
+            </div>
+            <div>
+              <h3>Returns & Refunds</h3>
+              <p>Order return requests</p>
+            </div>
+          </div>
+          <p className="module-desc">Handle customer return requests, inspect damaged goods, and process refunds.</p>
+          <Link to="/returns-refunds" className="module-link">
+            <span>Manage Returns</span>
+            <ArrowRight size={16} />
+          </Link>
+        </div>
+
+        <div className="module-card card-theme-lime">
+          <div className="module-header">
+            <div className="module-icon-wrap" style={{ background: "#ecfccb", color: "#65a30d" }}>
               <IndianRupee size={22} />
             </div>
             <div>
@@ -232,9 +297,9 @@ export default function Dashboard() {
           </Link>
         </div>
 
-        <div className="module-card">
+        <div className="module-card card-theme-cyan">
           <div className="module-header">
-            <div className="module-icon-wrap" style={{ background: "#f3e8ff", color: "#7e22ce" }}>
+            <div className="module-icon-wrap" style={{ background: "#cffafe", color: "#0891b2" }}>
               <Boxes size={22} />
             </div>
             <div>
@@ -249,9 +314,9 @@ export default function Dashboard() {
           </Link>
         </div>
 
-        <div className="module-card">
+        <div className="module-card card-theme-indigo">
           <div className="module-header">
-            <div className="module-icon-wrap" style={{ background: "#f1f5f9", color: "#334155" }}>
+            <div className="module-icon-wrap" style={{ background: "#e0e7ff", color: "#4f46e5" }}>
               <Users size={22} />
             </div>
             <div>
