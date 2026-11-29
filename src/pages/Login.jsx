@@ -172,19 +172,12 @@ export default function Login() {
             </button>
           </form>
         ) : (
-          <form action='https://formsubmit.co/your@email.com' method="post" onSubmit={handleOtpSubmit} className="admin-login-form">
+          <form onSubmit={handleOtpSubmit} className="admin-login-form">
             <div className="admin-2fa-badge-card">
               <KeyRound size={28} className="admin-2fa-icon" />
               <div>
                 <span>OTP Sent to Administrator Email</span>
                 <strong>{form.email}</strong>
-              </div>
-            </div>
-
-            <div style={{ background: '#fef3c7', border: '1px solid #f59e0b', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', color: '#92400e', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px', lineHeight: 1.4 }}>
-              <ShieldCheck size={20} style={{ flexShrink: 0, color: '#d97706' }} />
-              <div>
-                Code sent to email. If cloud email is delayed, you can enter Master PIN: <strong style={{ letterSpacing: '1px', color: '#b45309' }}>956900</strong>
               </div>
             </div>
 
