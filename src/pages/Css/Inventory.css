@@ -1,20 +1,20 @@
 /* ============================================================== */
-/* 📦 WORKSHOP RAW MATERIAL INVENTORY STYLES                     */
+/* 📦 WORKSHOP RAW MATERIAL INVENTORY - SPATIAL FULL-WIDTH UI    */
 /* ============================================================== */
 
 .inventory-page {
-  padding-bottom: 48px;
+  padding-bottom: 54px;
 }
 
 /* ============================================================== */
-/* 📊 SUMMARY STATS GRID                                         */
+/* 📊 SUMMARY STATS GRID (5 EXECUTIVE CARDS)                      */
 /* ============================================================== */
 
 .inventory-summary-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 14px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 
 .inv-stat-card {
@@ -39,13 +39,18 @@
 .inv-stat-card.card-gold { border-left: 3.5px solid #f59e0b; }
 .inv-stat-card.card-emerald { border-left: 3.5px solid #059669; }
 
+.inv-stat-card.highlight {
+  background: #fffdf7;
+  border-color: #fde68a;
+}
+
 .inv-stat-card.highlight .stat-value {
   color: #b45309;
 }
 
 .inv-stat-card .stat-label {
-  font-size: 11.5px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 750;
   color: var(--muted, #64748b);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -66,83 +71,192 @@
 }
 
 /* ============================================================== */
-/* 🧩 TWO-COLUMN MAIN LAYOUT (FORM + TABLE PANEL)                 */
+/* ➕ RECORD NEW PURCHASE EXPANDABLE DRAWER                      */
 /* ============================================================== */
 
-.inventory-layout {
-  display: grid;
-  grid-template-columns: minmax(340px, 420px) 1fr;
-  gap: 28px;
-  align-items: flex-start;
-}
-
-/* Form Panel */
-.inventory-form-panel .form-card {
+.inventory-purchase-drawer {
   background: #ffffff;
-  border: 1px solid var(--line, #e2e8f0);
-  border-radius: 12px;
-  padding: 22px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  border: 1.5px solid #cbd5e1;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  margin-bottom: 24px;
+  overflow: hidden;
+  animation: slideDownFade 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.inventory-form-panel h2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 18px;
-  font-size: 17px;
-  font-weight: 800;
-  color: var(--ink, #0f172a);
+@keyframes slideDownFade {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.two-fields {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.three-fields {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 10px;
-}
-
-/* ============================================================== */
-/* 📋 INVENTORY TABLE PANEL                                       */
-/* ============================================================== */
-
-.inventory-list-panel {
-  background: #ffffff;
-  border: 1px solid var(--line, #e2e8f0);
-  border-radius: 12px;
-  padding: 22px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-}
-
-.inventory-list-header {
+.drawer-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
+  padding: 16px 22px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
 }
 
-.inventory-list-header h2 {
+.drawer-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.drawer-icon-wrap {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #fef3c7;
+  color: #b45309;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.drawer-title h3 {
   margin: 0;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 850;
   color: var(--ink, #0f172a);
 }
 
-.list-subtitle {
-  display: block;
+.drawer-title p {
+  margin: 2px 0 0;
   font-size: 12px;
-  color: var(--muted, #64748b);
-  margin-top: 2px;
+  color: #64748b;
 }
 
-.inventory-toolbar-actions {
+.btn-close-drawer {
+  background: transparent;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  transition: all 0.15s ease;
+}
+
+.btn-close-drawer:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.drawer-form {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-field.col-span-2 {
+  grid-column: span 2;
+}
+
+.form-field span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 13px;
+  color: #0f172a;
+  background: #ffffff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.drawer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f9;
+}
+
+/* ============================================================== */
+/* 📋 FULL-WIDTH INVENTORY PANEL & TOOLBAR                        */
+/* ============================================================== */
+
+.inventory-fullwidth-panel {
+  background: #ffffff;
+  border: 1px solid var(--line, #e2e8f0);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+}
+
+.inventory-panel-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.panel-left-info h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 850;
+  color: var(--ink, #0f172a);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.count-chip {
+  font-size: 12px;
+  font-weight: 800;
+  background: #e0f2fe;
+  color: #0369a1;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.panel-sub-desc {
+  display: block;
+  font-size: 12.5px;
+  color: var(--muted, #64748b);
+  margin-top: 3px;
+}
+
+.panel-right-controls {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -153,23 +267,30 @@
   position: relative;
   display: flex;
   align-items: center;
-  min-width: 220px;
+  min-width: 240px;
 }
 
 .inv-search-bar svg {
   position: absolute;
-  left: 10px;
+  left: 11px;
   color: #64748b;
   pointer-events: none;
 }
 
 .inv-search-bar input {
-  padding-left: 32px;
+  padding-left: 34px;
   padding-right: 28px;
-  height: 36px;
-  font-size: 12.5px;
+  height: 38px;
+  font-size: 13px;
   border-radius: 8px;
   border: 1px solid #cbd5e1;
+  width: 100%;
+}
+
+.inv-search-bar input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
 .clear-search-btn {
@@ -188,9 +309,61 @@
   color: #0f172a;
 }
 
+.inv-cat-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+}
+
+.inv-cat-filter svg {
+  position: absolute;
+  left: 10px;
+  color: #64748b;
+  pointer-events: none;
+}
+
+.inv-cat-filter select {
+  height: 38px;
+  padding: 0 12px 0 30px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+}
+
+.btn-toggle-purchase {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: var(--gold, #d97706);
+  color: #ffffff;
+  border: 1px solid #b45309;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-toggle-purchase:hover {
+  background: #b45309;
+}
+
+.btn-toggle-purchase.active {
+  background: #334155;
+  border-color: #1e293b;
+}
+
 .btn-refresh-inv {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 8px;
   border: 1px solid #cbd5e1;
   background: #ffffff;
@@ -215,8 +388,18 @@
   to { transform: rotate(360deg); }
 }
 
+.inv-loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+  color: #64748b;
+  gap: 12px;
+}
+
 /* ============================================================== */
-/* 📊 RESPONSIVE INVENTORY TABLE                                  */
+/* 📊 FULL-WIDTH SPATIAL INVENTORY TABLE                          */
 /* ============================================================== */
 
 .inventory-table-container {
@@ -230,25 +413,23 @@
 .inventory-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 13px;
   text-align: left;
-  min-width: 780px;
 }
 
 .inventory-table th {
-  padding: 10px 14px;
+  padding: 12px 16px;
   background: #f8fafc;
   border-bottom: 2px solid var(--line, #e2e8f0);
   color: #475569;
   font-weight: 750;
   font-size: 11.5px;
-  text-transform: uppercase;
   letter-spacing: 0.5px;
   white-space: nowrap;
 }
 
 .inventory-table td {
-  padding: 12px 14px;
+  padding: 14px 16px;
   border-bottom: 1px solid var(--line, #e2e8f0);
   color: var(--ink, #0f172a);
   vertical-align: middle;
@@ -265,20 +446,20 @@
 .td-index {
   color: #94a3b8;
   font-weight: 600;
-  font-size: 11px;
-  width: 30px;
+  font-size: 12px;
+  text-align: center;
 }
 
 .td-material-main {
-  min-width: 180px;
+  min-width: 220px;
 }
 
 .mat-name-text {
-  font-size: 13.5px;
-  font-weight: 750;
+  font-size: 14px;
+  font-weight: 800;
   color: var(--ink, #0f172a);
   display: block;
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 }
 
 .mat-meta-tags {
@@ -289,125 +470,143 @@
 }
 
 .mat-company-tag {
-  font-size: 10.5px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 750;
   color: #0369a1;
   background: #e0f2fe;
-  padding: 1px 6px;
+  padding: 2px 7px;
   border-radius: 4px;
+  border: 1px solid rgba(2, 132, 199, 0.2);
 }
 
 .mat-spec-text {
-  font-size: 11px;
+  font-size: 11.5px;
   color: #64748b;
+  font-weight: 500;
 }
 
 .mat-cat-pill {
   display: inline-block;
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: 6px;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 11.5px;
+  font-weight: 750;
   background: #f1f5f9;
   color: #334155;
   white-space: nowrap;
 }
 
 .td-num {
-  font-weight: 700;
+  font-weight: 750;
   white-space: nowrap;
+  font-size: 13.5px;
 }
 
 .td-num small {
   color: #64748b;
   font-weight: 600;
+  font-size: 11.5px;
 }
 
 .td-num.cost {
-  color: #047857;
-  font-weight: 800;
+  color: #059669;
+  font-weight: 850;
+  font-size: 14px;
 }
 
-/* Stock Status Badge */
+/* Stock Status Badges */
 .stock-status-badge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 9px;
-  border-radius: 6px;
-  font-size: 11.5px;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  font-size: 12px;
   font-weight: 800;
   white-space: nowrap;
+}
+
+.stock-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .stock-status-badge.ok {
   background: #dcfce7;
   color: #15803d;
-  border: 1px solid rgba(22, 163, 74, 0.2);
+  border: 1px solid rgba(22, 163, 74, 0.25);
 }
 
 .stock-status-badge.low {
   background: #fef3c7;
   color: #b45309;
-  border: 1px solid rgba(217, 119, 6, 0.25);
+  border: 1px solid rgba(217, 119, 6, 0.3);
 }
 
 .stock-status-badge.out {
   background: #fee2e2;
   color: #b91c1c;
-  border: 1px solid rgba(220, 38, 38, 0.25);
+  border: 1px solid rgba(220, 38, 38, 0.3);
 }
 
-/* Inline Usage Deduct Form inside Table Row */
+/* Inline Usage Deduct Form in Table Row */
 .td-usage-col {
-  min-width: 200px;
+  min-width: 250px;
 }
 
 .table-usage-form {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 
 .table-usage-form input {
-  padding: 5px 8px;
-  font-size: 11.5px;
-  height: 30px;
+  padding: 6px 9px;
+  font-size: 12px;
+  height: 32px;
   border-radius: 6px;
   border: 1px solid #cbd5e1;
 }
 
+.table-usage-form input:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
 .table-usage-form input[type="number"] {
-  width: 72px;
+  width: 82px;
 }
 
 .table-usage-form input[type="text"] {
-  width: 90px;
+  width: 120px;
 }
 
 .btn-table-deduct {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 5px 8px;
-  height: 30px;
+  gap: 4px;
+  padding: 0 10px;
+  height: 32px;
   border-radius: 6px;
   border: 1px solid #0f172a;
   background: #0f172a;
   color: #ffffff;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 11.5px;
+  font-weight: 750;
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.15s ease;
 }
 
 .btn-table-deduct:hover:not(:disabled) {
-  background: #1e293b;
+  background: #2563eb;
+  border-color: #2563eb;
 }
 
 .btn-table-deduct:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
   border-color: #cbd5e1;
   background: #cbd5e1;
@@ -420,7 +619,7 @@
 }
 
 .td-actions-col {
-  width: 80px;
+  width: 90px;
   text-align: center;
 }
 
@@ -428,13 +627,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .btn-action-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
   border: 1px solid transparent;
   display: grid;
   place-items: center;
@@ -452,6 +651,7 @@
   background: #2563eb;
   border-color: #2563eb;
   color: #ffffff;
+  transform: translateY(-1px);
 }
 
 .btn-action-icon.delete {
@@ -464,6 +664,7 @@
   background: #dc2626;
   border-color: #dc2626;
   color: #ffffff;
+  transform: translateY(-1px);
 }
 
 /* ============================================================== */
@@ -473,9 +674,9 @@
 .inv-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.6);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
   display: grid;
   place-items: center;
   z-index: 150;
@@ -484,10 +685,10 @@
 
 .inv-modal-card {
   background: #ffffff;
-  border-radius: 14px;
+  border-radius: 16px;
   width: 100%;
-  max-width: 540px;
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.22);
+  max-width: 560px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
   overflow: hidden;
   animation: modalPopIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -495,7 +696,7 @@
 @keyframes modalPopIn {
   from {
     opacity: 0;
-    transform: scale(0.96) translateY(6px);
+    transform: scale(0.96) translateY(8px);
   }
   to {
     opacity: 1;
@@ -507,7 +708,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 20px;
+  padding: 18px 24px;
   background: #f8fafc;
   border-bottom: 1px solid var(--line, #e2e8f0);
 }
@@ -515,31 +716,38 @@
 .inv-modal-title {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .modal-title-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
 }
 
 .modal-title-icon.edit {
+  background: #eff6ff;
   color: #2563eb;
 }
 
 .modal-title-icon.danger {
+  background: #fee2e2;
   color: #dc2626;
 }
 
 .inv-modal-title h3 {
   margin: 0;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 850;
   color: var(--ink, #0f172a);
 }
 
 .inv-modal-title p {
   margin: 2px 0 0;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted, #64748b);
 }
 
@@ -548,8 +756,10 @@
   border: none;
   color: #64748b;
   cursor: pointer;
-  padding: 4px;
+  padding: 6px;
   border-radius: 6px;
+  display: grid;
+  place-items: center;
 }
 
 .inv-modal-close:hover {
@@ -558,8 +768,8 @@
 }
 
 .inv-modal-body {
-  padding: 20px;
-  max-height: 70vh;
+  padding: 22px 24px;
+  max-height: 68vh;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -580,28 +790,35 @@
 
 .form-group input,
 .form-group select {
-  padding: 8px 12px;
+  padding: 9px 12px;
   border-radius: 8px;
   border: 1px solid #cbd5e1;
   font-size: 13px;
 }
 
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
 /* Highlight Remaining Stock in Edit Form */
 .instant-stock-box {
-  background: #fffbeb;
+  background: #fffdf5;
   border: 1.5px dashed #f59e0b;
   border-radius: 10px;
-  padding: 12px;
+  padding: 14px;
 }
 
 .form-group.highlight-stock .stock-label-bold {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 850;
   color: #b45309;
 }
 
 .form-group.highlight-stock input {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 850;
   color: #92400e;
   border-color: #f59e0b;
@@ -609,9 +826,9 @@
 }
 
 .form-group.highlight-stock small {
-  font-size: 11px;
+  font-size: 11.5px;
   color: #78350f;
-  margin-top: 3px;
+  margin-top: 4px;
 }
 
 .inv-modal-footer {
@@ -619,45 +836,46 @@
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
-  padding: 14px 20px;
+  padding: 16px 24px;
   background: #f8fafc;
   border-top: 1px solid var(--line, #e2e8f0);
 }
 
-/* Delete Modal Styling */
+/* Delete Modal Specifics */
 .inv-delete-body {
-  padding: 22px;
+  padding: 24px;
 }
 
 .inv-delete-body p {
-  margin: 0 0 12px;
-  font-size: 14px;
+  margin: 0 0 14px;
+  font-size: 14.5px;
   color: var(--ink, #0f172a);
 }
 
 .delete-info-snapshot {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 12px 14px;
-  font-size: 12.5px;
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 13px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-bottom: 14px;
+  gap: 5px;
+  margin-bottom: 16px;
 }
 
 .delete-warning-text {
-  font-size: 12px !important;
+  font-size: 12.5px !important;
   color: #b91c1c !important;
   background: #fee2e2;
-  border-left: 3px solid #dc2626;
-  padding: 8px 10px;
-  border-radius: 4px;
+  border-left: 3.5px solid #dc2626;
+  padding: 10px 12px;
+  border-radius: 6px;
+  margin: 0 !important;
 }
 
 .btn-danger-delete {
-  padding: 8px 16px;
+  padding: 9px 18px;
   border-radius: 8px;
   background: #dc2626;
   color: #ffffff;
@@ -678,16 +896,15 @@
 }
 
 /* ============================================================== */
-/* 📱 TABLET & SMARTPHONE RESPONSIVE (MOBILE-APP DESIGN)          */
+/* 📱 TABLET & SMARTPHONE RESPONSIVE (MOBILE-FIRST)               */
 /* ============================================================== */
 
 @media (max-width: 1040px) {
   .inventory-summary-grid {
     grid-template-columns: repeat(3, 1fr);
   }
-  .inventory-layout {
-    grid-template-columns: 1fr;
-    gap: 20px;
+  .form-grid-4 {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -696,7 +913,7 @@
   .inventory-summary-grid {
     grid-template-columns: repeat(2, 1fr) !important;
     gap: 8px !important;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
   }
 
   .inv-stat-card {
@@ -717,19 +934,23 @@
     font-size: 9.5px !important;
   }
 
-  .inventory-form-panel .form-card,
-  .inventory-list-panel {
+  .inventory-fullwidth-panel {
     padding: 14px;
     border-radius: 12px;
   }
 
-  .inventory-list-header {
-    gap: 10px;
-    margin-bottom: 14px;
+  .inventory-panel-toolbar {
+    gap: 12px;
+    margin-bottom: 16px;
   }
 
-  .inventory-list-header h2 {
-    font-size: 16px;
+  .panel-left-info h2 {
+    font-size: 17px;
+  }
+
+  .panel-right-controls {
+    width: 100%;
+    gap: 8px;
   }
 
   .inv-search-bar {
@@ -737,33 +958,36 @@
     min-width: 0;
   }
 
-  .inventory-toolbar-actions {
+  .inv-cat-filter {
+    flex: 1;
+  }
+
+  .inv-cat-filter select {
     width: 100%;
-    justify-content: space-between;
   }
 
-  .inventory-table-container {
-    border-radius: 8px;
+  .btn-toggle-purchase {
+    width: 100%;
+    justify-content: center;
   }
 
-  .two-fields {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  .three-fields {
+  .form-grid-4 {
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 10px;
+  }
+
+  .form-field.col-span-2 {
+    grid-column: span 1;
   }
 
   .inv-modal-card {
     width: 95vw;
     max-height: 94vh;
   }
-}
 
-@media (max-width: 480px) {
-  .two-fields {
-    grid-template-columns: 1fr;
+  .inv-modal-header,
+  .inv-modal-body,
+  .inv-modal-footer {
+    padding: 14px 16px;
   }
 }
