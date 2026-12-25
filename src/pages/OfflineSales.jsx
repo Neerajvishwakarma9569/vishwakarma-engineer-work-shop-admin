@@ -23,6 +23,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import api from "../services/api";
+import ExcelExportButton from "../components/ExcelExportButton";
 import "./Css/OfflineSales.css";
 
 const blankOffline = {
@@ -402,6 +403,19 @@ export default function OfflineSales() {
           </p>
         </div>
         <div className="header-actions">
+          <ExcelExportButton
+            defaultMode="offline"
+            label="Export Excel"
+            offlineData={offlineRecords}
+            onSuccess={(msg) => {
+              setError("");
+              setNotice(msg);
+            }}
+            onError={(msg) => {
+              setNotice("");
+              setError(msg);
+            }}
+          />
           <button
             type="button"
             className="btn btn-gold btn-add-sale"

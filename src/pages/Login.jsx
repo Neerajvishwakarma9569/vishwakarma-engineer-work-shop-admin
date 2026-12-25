@@ -17,6 +17,7 @@ import "./Css/Login.css";
 export default function Login() {
   const [step, setStep] = useState("credentials"); // "credentials" | "2fa"
   const [form, setForm] = useState({ email: "", password: "" });
+  const [otpEmail, setOtpEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -50,10 +51,12 @@ export default function Login() {
     try {
       const res = await login(form);
       if (res?.require2FA) {
+        const targetEmail = (res.email || form.email).trim().toLowerCase();
+        setOtpEmail(targetEmail);
         setStep("2fa");
         setOtp("");
-        setNotice(res.message || `A 6-digit verification code has been sent to your email (${form.email}). Please enter it below.`);
-        setResendCooldown(60);
+        setNotice(res.message || `A 6-digit verification code has been sent to your email (${targetEmail}). Please enter it below.`);
+        setResendCooldown(30);
       } else {
         navigate("/");
       }
@@ -75,7 +78,8 @@ export default function Login() {
     setNotice("");
     setBusy(true);
     try {
-      await verify2FA({ email: form.email, otp: otp.trim() });
+      const targetEmail = otpEmail || form.email.trim().toLowerCase();
+      await verify2FA({ email: targetEmail, otp: otp.trim() });
       navigate("/");
     } catch (err) {
       setError(err.response?.data?.message || err.message || "Invalid or expired OTP. Please check the code in your email and try again.");
@@ -90,10 +94,11 @@ export default function Login() {
     setNotice("");
     setBusy(true);
     try {
-      const res = await resend2FA(form.email);
+      const targetEmail = otpEmail || form.email.trim().toLowerCase();
+      const res = await resend2FA(targetEmail);
       setOtp("");
-      setNotice(res.message || `A fresh 6-digit verification code has been sent to your email (${form.email}).`);
-      setResendCooldown(60);
+      setNotice(res.message || `A fresh 6-digit verification code has been sent to your email (${targetEmail}).`);
+      setResendCooldown(30);
     } catch (err) {
       setError(err.response?.data?.message || err.message || "Could not resend OTP. Please try again.");
     } finally {
@@ -177,7 +182,7 @@ export default function Login() {
               <KeyRound size={28} className="admin-2fa-icon" />
               <div>
                 <span>OTP Sent to Administrator Email</span>
-                <strong>{form.email}</strong>
+                <strong>{otpEmail || form.email}</strong>
               </div>
             </div>
 
@@ -221,6 +226,7 @@ export default function Login() {
                 className="admin-link-btn muted"
                 onClick={() => {
                   setStep("credentials");
+                  setOtpEmail("");
                   setOtp("");
                   setError("");
                   setNotice("");

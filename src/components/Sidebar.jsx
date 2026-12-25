@@ -9,11 +9,10 @@ import {
   Boxes,
   Users,
   Contact2,
-  Star,
+  UserPlus,
   FileText,
   Calculator,
   RotateCcw,
-  Share2,
   LogOut,
   X,
   ShieldCheck,
@@ -54,8 +53,6 @@ export default function Sidebar({ isOpen, onClose }) {
       title: t("CATALOG & MARKETING", "उत्पाद व मार्केटिंग"),
       items: [
         { label: t("Products", "उत्पाद सूची"), path: "/products", icon: Package, color: "amber" },
-        { label: t("Product Shares", "शेयर एनालिटिक्स"), path: "/shares", icon: Share2, color: "pink" },
-        { label: t("Customer Reviews", "ग्राहक समीक्षा"), path: "/reviews", icon: Star, color: "yellow" },
         { label: t("Raw Materials", "कच्चा माल / इन्वेंटरी"), path: "/inventory", icon: Boxes, color: "cyan" },
       ],
     },
@@ -64,6 +61,7 @@ export default function Sidebar({ isOpen, onClose }) {
       items: [
         { label: t("Worker Management", "कारीगर प्रबंधन"), path: "/workers", icon: Users, color: "indigo" },
         { label: t("Staff Directory", "स्टाफ डायरेक्टरी"), path: "/staff", icon: Contact2, color: "teal" },
+        { label: t("Admin Register", "एडमिन रजिस्टर"), path: "/admins", icon: UserPlus, color: "gold" },
       ],
     },
   ];

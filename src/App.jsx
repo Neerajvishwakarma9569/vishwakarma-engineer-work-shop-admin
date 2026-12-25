@@ -11,14 +11,13 @@ import "./App.css";
 // Lazy-loaded routes for lightning-fast page loading and code splitting
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Products = lazy(() => import("./pages/Products"));
-const ShareAnalytics = lazy(() => import("./pages/ShareAnalytics"));
 const Orders = lazy(() => import("./pages/Orders"));
 const ArchivedOrders = lazy(() => import("./pages/ArchivedOrders"));
 const OfflineSales = lazy(() => import("./pages/OfflineSales"));
 const Inventory = lazy(() => import("./pages/Inventory"));
 const WorkerManagement = lazy(() => import("./pages/WorkerManagement"));
 const AdminWorkers = lazy(() => import("./pages/AdminWorkers"));
-const Reviews = lazy(() => import("./pages/Reviews"));
+const AdminRegister = lazy(() => import("./pages/AdminRegister"));
 const Invoices = lazy(() => import("./pages/Invoices"));
 const Quotations = lazy(() => import("./pages/Quotations"));
 const ReturnRefundManagement = lazy(() => import("./pages/ReturnRefundManagement"));
@@ -54,7 +53,6 @@ function AdminLayout() {
             <Route path="/" element={<Dashboard />} />
             <Route path="/products" element={<Products />} />
             <Route path="/product" element={<Navigate to="/products" replace />} />
-            <Route path="/shares" element={<ShareAnalytics />} />
             <Route path="/orders" element={<Orders />} />
             <Route path="/order" element={<Navigate to="/orders" replace />} />
             <Route path="/returns" element={<Navigate to="/returns-refunds" replace />} />
@@ -67,9 +65,10 @@ function AdminLayout() {
             <Route path="/billing" element={<Navigate to="/invoices" replace />} />
             <Route path="/quotations" element={<Quotations />} />
             <Route path="/quotation" element={<Navigate to="/quotations" replace />} />
-            <Route path="/reviews" element={<Reviews />} />
             <Route path="/workers" element={<WorkerManagement />} />
             <Route path="/staff" element={<AdminWorkers />} />
+            <Route path="/admins" element={<AdminRegister />} />
+            <Route path="/admin-register" element={<Navigate to="/admins" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>

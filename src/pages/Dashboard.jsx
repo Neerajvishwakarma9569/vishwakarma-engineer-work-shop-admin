@@ -20,6 +20,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import api from "../services/api";
+import ExcelExportButton from "../components/ExcelExportButton";
 import "./Css/Dashboard.css";
 
 export default function Dashboard() {
@@ -29,6 +30,7 @@ export default function Dashboard() {
   const [offlineSummary, setOfflineSummary] = useState({ cashReceived: 0, balanceDue: 0, totalCost: 0, profit: 0, entries: 0 });
   const [inventorySummary, setInventorySummary] = useState({ materials: 0, purchasedQuantity: 0, usedQuantity: 0, remainingQuantity: 0, purchaseCost: 0 });
   const [workersCount, setWorkersCount] = useState(0);
+  const [exportMsg, setExportMsg] = useState({ type: "", text: "" });
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -117,15 +119,42 @@ export default function Dashboard() {
           <h1>Admin Dashboard</h1>
           <p>Real-time analytics, order tracking, inventory, and workshop management.</p>
         </div>
-        <button
-          className="btn btn-outline btn-sm dashboard-refresh-btn"
-          onClick={() => loadData(true)}
-          disabled={refreshing || loading}
-        >
-          <RefreshCw size={15} className={refreshing ? "spinning" : ""} />
-          <span>{refreshing ? "Refreshing..." : "Refresh Data"}</span>
-        </button>
+        <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
+          <ExcelExportButton
+            defaultMode="combined"
+            label="Export Sales Excel"
+            ordersData={orders}
+            archivedOrdersData={archivedOrders}
+            onSuccess={(msg) => setExportMsg({ type: "success", text: msg })}
+            onError={(msg) => setExportMsg({ type: "error", text: msg })}
+          />
+          <button
+            className="btn btn-outline btn-sm dashboard-refresh-btn"
+            onClick={() => loadData(true)}
+            disabled={refreshing || loading}
+          >
+            <RefreshCw size={15} className={refreshing ? "spinning" : ""} />
+            <span>{refreshing ? "Refreshing..." : "Refresh Data"}</span>
+          </button>
+        </div>
       </div>
+
+      {exportMsg.text && (
+        <div
+          className={exportMsg.type === "error" ? "error-message" : "notice"}
+          role={exportMsg.type === "error" ? "alert" : "status"}
+          style={{ marginBottom: "16px", justifyContent: "space-between" }}
+        >
+          <span>{exportMsg.text}</span>
+          <button
+            type="button"
+            onClick={() => setExportMsg({ type: "", text: "" })}
+            style={{ background: "none", border: "none", cursor: "pointer", fontWeight: 700, color: "inherit" }}
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       <section className="dashboard-finance-grid" aria-label="Financial and order statistics">
         <div className="finance-card card-blue">

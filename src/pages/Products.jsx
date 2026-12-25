@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import {
   Plus,
   Trash2,
@@ -9,7 +8,6 @@ import {
   Video,
   Check,
   AlertCircle,
-  Share2,
   Pencil,
   X,
   Upload,
@@ -437,7 +435,6 @@ export default function Products() {
                   <th>COST & MARGIN</th>
                   <th>STOCK STATUS</th>
                   <th>DIMENSIONS</th>
-                  <th>ENGAGEMENT</th>
                   <th className="th-actions">ACTIONS</th>
                 </tr>
               </thead>
@@ -512,16 +509,6 @@ export default function Products() {
                         ) : (
                           <span className="dims-empty">-</span>
                         )}
-                      </td>
-                      <td className="td-shares-col">
-                        <Link
-                          to="/shares"
-                          className="table-shares-link"
-                          title="View product share analytics"
-                        >
-                          <Share2 size={13} />
-                          <span>{p.shareCount || 0} shares</span>
-                        </Link>
                       </td>
                       <td className="td-actions-col">
                         <div className="table-actions-group">

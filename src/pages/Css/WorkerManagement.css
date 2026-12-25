@@ -799,6 +799,266 @@
   border-top: 1px solid var(--line);
 }
 
+/* --- Checkbox Attendance & Submit Bar --- */
+.attendance-submit-bar {
+  position: sticky;
+  top: 72px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  transition: all 0.2s ease;
+}
+
+.attendance-submit-bar.has-unsaved {
+  background: #fffbeb;
+  border-color: #d97706;
+  box-shadow: 0 6px 20px rgba(217, 119, 6, 0.18);
+}
+
+.attendance-submit-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.attendance-submit-info strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.attendance-submit-counts {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #475569;
+}
+
+.unsaved-count-pill {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #f59e0b;
+}
+
+.saved-count-pill {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
+}
+
+.attendance-submit-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.attendance-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+}
+
+.attendance-submit-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.worker-record-card.has-unsaved-card {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.16);
+}
+
+.att-state-badge {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+  vertical-align: middle;
+}
+
+.att-state-badge.unsaved {
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #f59e0b;
+}
+
+.att-state-badge.saved {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
+}
+
+.att-state-badge.unmarked {
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #cbd5e1;
+}
+
+.att-checkbox-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.att-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 7px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  margin: 0;
+  transition: all 0.15s ease;
+}
+
+.att-checkbox-label:hover {
+  border-color: #94a3b8;
+  background: #f8fafc;
+}
+
+.att-checkbox-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.att-checkbox-label.present.checked {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #15803d;
+}
+.att-checkbox-label.present input[type="checkbox"] {
+  accent-color: #16a34a;
+}
+
+.att-checkbox-label.half-day.checked {
+  background: #f3e8ff;
+  border-color: #9333ea;
+  color: #7e22ce;
+}
+.att-checkbox-label.half-day input[type="checkbox"] {
+  accent-color: #9333ea;
+}
+
+.att-checkbox-label.absent.checked {
+  background: #fee2e2;
+  border-color: #dc2626;
+  color: #b91c1c;
+}
+.att-checkbox-label.absent input[type="checkbox"] {
+  accent-color: #dc2626;
+}
+
+.modal-row-unsaved {
+  box-shadow: inset 3px 0 0 #d97706;
+}
+
+.modal-future-dash {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.modal-checkbox-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mini-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  margin: 0;
+  transition: all 0.15s ease;
+}
+
+.mini-check input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.mini-check.p.checked {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #15803d;
+}
+.mini-check.p input[type="checkbox"] {
+  accent-color: #16a34a;
+}
+
+.mini-check.h.checked {
+  background: #f3e8ff;
+  border-color: #9333ea;
+  color: #7e22ce;
+}
+.mini-check.h input[type="checkbox"] {
+  accent-color: #9333ea;
+}
+
+.mini-check.a.checked {
+  background: #fee2e2;
+  border-color: #dc2626;
+  color: #b91c1c;
+}
+.mini-check.a input[type="checkbox"] {
+  accent-color: #dc2626;
+}
+
+@media (max-width: 640px) {
+  .attendance-submit-bar {
+    position: static;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .attendance-submit-actions {
+    justify-content: flex-end;
+  }
+}
+
 @media (max-width: 600px) {
   .modal-two-fields {
     grid-template-columns: 1fr;

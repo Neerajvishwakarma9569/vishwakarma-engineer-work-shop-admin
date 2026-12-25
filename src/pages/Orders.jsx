@@ -19,6 +19,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import api from "../services/api";
+import ExcelExportButton from "../components/ExcelExportButton";
 import OrderTrackingTimeline from "../components/OrderTrackingTimeline";
 import ImageZoomModal from "../components/ImageZoomModal";
 import {
@@ -261,7 +262,7 @@ export default function Orders() {
           ))}
         </div>
 
-        <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+        <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
           <div className="orders-search-input">
             <Search size={16} />
             <input
@@ -271,6 +272,20 @@ export default function Orders() {
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
+
+          <ExcelExportButton
+            defaultMode="online"
+            label="Export Excel"
+            ordersData={orders}
+            onSuccess={(msg) => {
+              setError("");
+              setNotice(msg);
+            }}
+            onError={(msg) => {
+              setNotice("");
+              setError(msg);
+            }}
+          />
 
           <button
             type="button"

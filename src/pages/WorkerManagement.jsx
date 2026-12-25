@@ -95,11 +95,17 @@ export default function WorkerManagement() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
+  // Unsaved checkbox draft attendance for the currently selected date: { [workerId]: status }
+  const [pendingAttendance, setPendingAttendance] = useState({});
+  const [submittingAttendance, setSubmittingAttendance] = useState(false);
+
   // Monthly Attendance Sheet Modal State
   const [modalWorker, setModalWorker] = useState(null);
   const [modalMonth, setModalMonth] = useState(initialDate.slice(0, 7));
   const [modalSheetData, setModalSheetData] = useState(null);
   const [modalLoading, setModalLoading] = useState(false);
+  const [modalPendingAttendance, setModalPendingAttendance] = useState({});
+  const [modalSubmitting, setModalSubmitting] = useState(false);
 
   // Direct Payment Modal State
   const [paymentModalWorker, setPaymentModalWorker] = useState(null);
@@ -124,84 +130,176 @@ export default function WorkerManagement() {
     loadRecords();
   }, [loadRecords]);
 
+  const unsavedCount = Object.keys(pendingAttendance).length;
+  const modalUnsavedCount = Object.keys(modalPendingAttendance).length;
+
+  const confirmDiscardUnsaved = (count, label = "attendance changes") => {
+    if (count <= 0) return true;
+    return window.confirm(
+      `You have ${count} unsaved ${label}. Discard them without saving?`
+    );
+  };
+
+  const getSavedStatus = (worker, dateStr = attendanceDate) =>
+    worker?.attendance?.find((r) => r.workDate === dateStr)?.status || "";
+
+  const getEffectiveStatus = (worker) =>
+    Object.prototype.hasOwnProperty.call(pendingAttendance, worker._id)
+      ? pendingAttendance[worker._id]
+      : getSavedStatus(worker, attendanceDate);
+
   const updateMonth = (value) => {
     if (!value) return;
+    if (!confirmDiscardUnsaved(unsavedCount, "attendance checkbox changes")) return;
+    setPendingAttendance({});
     setMonth(value);
     setAttendanceDate(value === today().slice(0, 7) ? today() : `${value}-01`);
   };
 
-  // Instant 1-click attendance marking for the currently selected date
-  const quickMarkAttendance = async (worker, status) => {
-    setBusy(`att-${worker._id}`);
-    setError("");
+  const handleAttendanceDateChange = (value) => {
+    if (!value) return;
+    if (!confirmDiscardUnsaved(unsavedCount, "attendance checkbox changes")) return;
+    setPendingAttendance({});
+    setAttendanceDate(value);
+  };
 
-    // Optimistically update the UI immediately
-    setReport((prevReport) => {
-      if (!prevReport) return prevReport;
-      const updatedWorkers = prevReport.workers.map((w) => {
-        if (w._id !== worker._id) return w;
-        const oldAttendance = w.attendance || [];
-        const existingRecordIndex = oldAttendance.findIndex(
-          (r) => r.workDate === attendanceDate
-        );
-        let newAttendance;
-        if (existingRecordIndex >= 0) {
-          newAttendance = oldAttendance.map((r, idx) =>
-            idx === existingRecordIndex ? { ...r, status } : r
-          );
-        } else {
-          newAttendance = [...oldAttendance, { workDate: attendanceDate, status }];
+  // Checkbox toggle ONLY updates local draft state — nothing is saved until Submit is clicked
+  const toggleAttendanceCheckbox = (worker, status) => {
+    const savedStatus = getSavedStatus(worker, attendanceDate);
+    setPendingAttendance((prev) => {
+      const next = { ...prev };
+      const current = Object.prototype.hasOwnProperty.call(prev, worker._id)
+        ? prev[worker._id]
+        : savedStatus;
+
+      if (current === status) {
+        // Unchecking a draft value reverts back to saved status (if not yet saved, becomes unmarked)
+        if (Object.prototype.hasOwnProperty.call(prev, worker._id)) {
+          delete next[worker._id];
         }
-        return { ...w, attendance: newAttendance };
-      });
-
-      // Recalculate summary stats for today
-      let present = 0;
-      let halfDay = 0;
-      let absent = 0;
-      let unmarked = 0;
-      for (const w of updatedWorkers) {
-        const rec = w.attendance.find((r) => r.workDate === attendanceDate);
-        if (!rec || !rec.status) unmarked += 1;
-        else if (rec.status === "present") present += 1;
-        else if (rec.status === "half-day") halfDay += 1;
-        else if (rec.status === "absent") absent += 1;
+        return next;
       }
 
-      return {
-        ...prevReport,
-        workers: updatedWorkers,
-        summary: {
-          ...prevReport.summary,
-          present,
-          halfDay,
-          absent,
-          unmarked,
-        },
-      };
+      if (status === savedStatus) {
+        delete next[worker._id];
+      } else {
+        next[worker._id] = status;
+      }
+      return next;
+    });
+    setNotice("");
+    setError("");
+  };
+
+  const markAllPresentLocally = () => {
+    const workersList = report?.workers || [];
+    if (!workersList.length) return;
+    const next = {};
+    for (const worker of workersList) {
+      if (getSavedStatus(worker, attendanceDate) !== "present") {
+        next[worker._id] = "present";
+      }
+    }
+    setPendingAttendance(next);
+    setError("");
+    setNotice(
+      Object.keys(next).length > 0
+        ? t(
+            "All workers checked as Present (not saved yet). Click 'Submit Attendance' to save.",
+            "सभी कर्मचारियों को उपस्थित चुना गया (अभी सेव नहीं हुआ)। सेव करने के लिए 'हाजिरी सबमिट करें' दबाएं।"
+          )
+        : t("All workers are already saved as Present.", "सभी कर्मचारी पहले से उपस्थित सेव हैं।")
+    );
+  };
+
+  const resetPendingAttendance = () => {
+    setPendingAttendance({});
+    setNotice("");
+    setError("");
+  };
+
+  // Saves all checked draft attendance entries ONLY when admin clicks Submit
+  const submitDailyAttendance = async () => {
+    const entries = Object.entries(pendingAttendance).filter(([, status]) => Boolean(status));
+    if (!entries.length) {
+      setNotice(t("No new attendance changes to submit.", "सबमिट करने के लिए कोई नया बदलाव नहीं है।"));
+      return;
+    }
+
+    if (attendanceDate > today()) {
+      setError(t("Attendance cannot be marked for a future date.", "आने वाली तारीख की हाजिरी नहीं लगाई जा सकती।"));
+      return;
+    }
+
+    setSubmittingAttendance(true);
+    setError("");
+    setNotice("");
+
+    const results = await Promise.allSettled(
+      entries.map(([workerId, status]) =>
+        api.patch(`/workers/${workerId}/attendance`, {
+          workDate: attendanceDate,
+          status,
+        })
+      )
+    );
+
+    const failedEntries = {};
+    let savedCount = 0;
+    let firstError = "";
+
+    results.forEach((result, idx) => {
+      const [workerId, status] = entries[idx];
+      if (result.status === "fulfilled") {
+        savedCount += 1;
+      } else {
+        failedEntries[workerId] = status;
+        if (!firstError) {
+          firstError = result.reason?.response?.data?.message || "Could not save some records.";
+        }
+      }
     });
 
-    try {
-      await api.patch(`/workers/${worker._id}/attendance`, {
-        workDate: attendanceDate,
-        status,
-      });
+    setPendingAttendance(failedEntries);
+    if (savedCount > 0) {
       triggerWorkerSync();
-      setNotice(`✓ ${worker.name} marked as ${attendanceLabels[status] || status} immediately!`);
-    } catch (requestError) {
-      setError(requestError.response?.data?.message || "Could not save attendance.");
-      // Rollback by refreshing from server
       await loadRecords();
-    } finally {
-      setBusy("");
     }
+
+    const failedCount = Object.keys(failedEntries).length;
+    if (failedCount === 0) {
+      setNotice(
+        t(
+          `Attendance submitted and saved for ${savedCount} worker${savedCount > 1 ? "s" : ""} on ${dateLabel(attendanceDate)}.`,
+          `${dateLabel(attendanceDate)} की ${savedCount} कर्मचारियों की हाजिरी सफलतापूर्वक सेव हो गई।`
+        )
+      );
+    } else {
+      setError(
+        t(
+          `Saved ${savedCount} worker${savedCount > 1 ? "s" : ""}, but ${failedCount} failed: ${firstError}`,
+          `${savedCount} सेव हुए, ${failedCount} फेल हुए: ${firstError}`
+        )
+      );
+    }
+
+    setSubmittingAttendance(false);
   };
 
   // Open the monthly attendance modal for a worker
   const openAttendanceModal = async (worker, selectedMonth) => {
+    if (
+      modalWorker &&
+      modalWorker._id === worker._id &&
+      modalMonth !== selectedMonth &&
+      !confirmDiscardUnsaved(modalUnsavedCount, "monthly attendance changes")
+    ) {
+      return;
+    }
     const targetMonth = selectedMonth || month;
     setModalWorker(worker);
     setModalMonth(targetMonth);
+    setModalPendingAttendance({});
     setModalLoading(true);
     try {
       const { data } = await api.get(`/workers/${worker._id}/attendance-sheet`, {
@@ -215,28 +313,106 @@ export default function WorkerManagement() {
     }
   };
 
-  // Quick mark a specific date inside the modal
-  const markDateInModal = async (dateStr, status) => {
+  const closeAttendanceModal = () => {
+    if (!confirmDiscardUnsaved(modalUnsavedCount, "monthly attendance changes")) return;
+    setModalPendingAttendance({});
+    setModalWorker(null);
+  };
+
+  // Checkbox toggle inside monthly sheet modal (draft only — saved on Submit)
+  const toggleModalCheckbox = (day, status) => {
+    if (day.isFuture) return;
+    const savedStatus = ["present", "half-day", "absent"].includes(day.status) ? day.status : "";
+    setModalPendingAttendance((prev) => {
+      const next = { ...prev };
+      const current = Object.prototype.hasOwnProperty.call(prev, day.dateStr)
+        ? prev[day.dateStr]
+        : savedStatus;
+
+      if (current === status) {
+        if (Object.prototype.hasOwnProperty.call(prev, day.dateStr)) {
+          delete next[day.dateStr];
+        }
+        return next;
+      }
+
+      if (status === savedStatus) {
+        delete next[day.dateStr];
+      } else {
+        next[day.dateStr] = status;
+      }
+      return next;
+    });
+  };
+
+  // Submit all changed checkboxes from the monthly attendance modal
+  const submitModalAttendance = async () => {
     if (!modalWorker) return;
-    setBusy(`modal-att-${dateStr}`);
-    try {
-      await api.patch(`/workers/${modalWorker._id}/attendance`, {
-        workDate: dateStr,
-        status,
-      });
+    const entries = Object.entries(modalPendingAttendance).filter(([, status]) => Boolean(status));
+    if (!entries.length) return;
+
+    setModalSubmitting(true);
+    setError("");
+    setNotice("");
+
+    const results = await Promise.allSettled(
+      entries.map(([dateStr, status]) =>
+        api.patch(`/workers/${modalWorker._id}/attendance`, {
+          workDate: dateStr,
+          status,
+        })
+      )
+    );
+
+    const failedEntries = {};
+    let savedCount = 0;
+    let firstError = "";
+
+    results.forEach((result, idx) => {
+      const [dateStr, status] = entries[idx];
+      if (result.status === "fulfilled") {
+        savedCount += 1;
+      } else {
+        failedEntries[dateStr] = status;
+        if (!firstError) {
+          firstError = result.reason?.response?.data?.message || "Could not save attendance date.";
+        }
+      }
+    });
+
+    setModalPendingAttendance(failedEntries);
+
+    if (savedCount > 0) {
       triggerWorkerSync();
-      // Refresh modal sheet
-      const { data } = await api.get(`/workers/${modalWorker._id}/attendance-sheet`, {
-        params: { month: modalMonth },
-      });
-      setModalSheetData(data);
-      // Also refresh main list
+      try {
+        const { data } = await api.get(`/workers/${modalWorker._id}/attendance-sheet`, {
+          params: { month: modalMonth },
+        });
+        setModalSheetData(data);
+      } catch {
+        // Ignore refresh error after successful save
+      }
       await loadRecords();
-    } catch (err) {
-      setError(err.response?.data?.message || "Failed to update attendance date.");
-    } finally {
-      setBusy("");
     }
+
+    const failedCount = Object.keys(failedEntries).length;
+    if (failedCount === 0) {
+      setNotice(
+        t(
+          `Saved ${savedCount} attendance date${savedCount > 1 ? "s" : ""} for ${modalWorker.name}.`,
+          `${modalWorker.name} की ${savedCount} तारीखों की हाजिरी सेव हो गई।`
+        )
+      );
+    } else {
+      setError(
+        t(
+          `Saved ${savedCount} date${savedCount > 1 ? "s" : ""}, ${failedCount} failed: ${firstError}`,
+          `${savedCount} सेव हुए, ${failedCount} फेल हुए: ${firstError}`
+        )
+      );
+    }
+
+    setModalSubmitting(false);
   };
 
   const handleRecordPayment = async (event) => {
@@ -358,6 +534,19 @@ export default function WorkerManagement() {
     balance: 0,
   };
 
+  // Draft live counts for checkbox toolbar
+  const draftCounts = (report?.workers || []).reduce(
+    (acc, w) => {
+      const st = getEffectiveStatus(w);
+      if (st === "present") acc.present += 1;
+      else if (st === "half-day") acc.halfDay += 1;
+      else if (st === "absent") acc.absent += 1;
+      else acc.unmarked += 1;
+      return acc;
+    },
+    { present: 0, halfDay: 0, absent: 0, unmarked: 0 }
+  );
+
   // Calendar for modal sheet
   const modalCalendar = modalSheetData
     ? generateMonthCalendar(modalMonth, modalSheetData.worker.attendance, lang)
@@ -369,7 +558,7 @@ export default function WorkerManagement() {
         <div className="page-heading">
           <span className="eyebrow">{t("STAFF AND PAYROLL", "कर्मचारी एवं हाजिरी")}</span>
           <h1>{t("Worker Management", "कर्मचारी प्रबंधन")}</h1>
-          <p>{t("Instant daily attendance marking with complete monthly attendance sheets.", "दैनिक हाजिरी और मासिक उपस्थिति पत्रक।")}</p>
+          <p>{t("Check worker attendance checkboxes and click 'Submit Attendance' to save.", "कर्मचारियों की हाजिरी चेकबॉक्स चुनें और सेव करने के लिए 'हाजिरी सबमिट करें' बटन दबाएं।")}</p>
           <Link className="worker-directory-link" to="/staff">
             {t("Open Staff Directory & UPI QR →", "स्टाफ डायरेक्टरी और यूपीआई क्यूआर खोलें →")}
           </Link>
@@ -385,13 +574,13 @@ export default function WorkerManagement() {
             />
           </label>
           <label>
-            {t("Instant Attendance Date", "हाजिरी तारीख")}
+            {t("Attendance Date", "हाजिरी तारीख")}
             <input
               type="date"
               value={attendanceDate}
               min={`${month}-01`}
-              max={`${month}-${lastDayOfMonth(month)}`}
-              onChange={(event) => setAttendanceDate(event.target.value)}
+              max={month === today().slice(0, 7) ? today() : `${month}-${lastDayOfMonth(month)}`}
+              onChange={(event) => handleAttendanceDateChange(event.target.value)}
             />
           </label>
         </div>
@@ -565,6 +754,62 @@ export default function WorkerManagement() {
         </form>
 
         <section className="worker-records">
+          <div className={`attendance-submit-bar ${unsavedCount > 0 ? "has-unsaved" : ""}`}>
+            <div className="attendance-submit-info">
+              <strong>
+                <CalendarCheck size={16} />{" "}
+                {t("Attendance for", "हाजिरी तारीख:")} {dateLabel(attendanceDate)}
+              </strong>
+              <span className="attendance-submit-counts">
+                P: <b>{draftCounts.present}</b> · H: <b>{draftCounts.halfDay}</b> · A: <b>{draftCounts.absent}</b> · {t("Unmarked", "खाली")}: <b>{draftCounts.unmarked}</b>
+                {unsavedCount > 0 ? (
+                  <em className="unsaved-count-pill">
+                    {unsavedCount} {t("unsaved", "असेव्ड")}
+                  </em>
+                ) : (
+                  <em className="saved-count-pill">
+                    {t("All saved", "सब सेव है")}
+                  </em>
+                )}
+              </span>
+            </div>
+
+            <div className="attendance-submit-actions">
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={markAllPresentLocally}
+                disabled={loading || !report?.workers?.length || submittingAttendance}
+                title="Check Present for all workers (does not save until Submit)"
+              >
+                <Check size={14} /> {t("All Present", "सभी उपस्थित")}
+              </button>
+              {unsavedCount > 0 && (
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={resetPendingAttendance}
+                  disabled={submittingAttendance}
+                >
+                  {t("Reset", "रीसेट")}
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn btn-gold btn-sm attendance-submit-btn"
+                onClick={submitDailyAttendance}
+                disabled={unsavedCount === 0 || submittingAttendance}
+              >
+                <Save size={14} />{" "}
+                {submittingAttendance
+                  ? t("Submitting...", "सेव हो रहा है...")
+                  : unsavedCount > 0
+                  ? t(`Submit Attendance (${unsavedCount})`, `हाजिरी सबमिट करें (${unsavedCount})`)
+                  : t("Submit Attendance", "हाजिरी सबमिट करें")}
+              </button>
+            </div>
+          </div>
+
           <h3>Active Workers ({report?.workers?.length || 0})</h3>
 
           {loading ? (
@@ -576,11 +821,12 @@ export default function WorkerManagement() {
             </div>
           ) : (
             report.workers.map((worker) => {
-              const currentAttendance =
-                worker.attendance?.find((r) => r.workDate === attendanceDate)?.status || "";
+              const savedAttendance = getSavedStatus(worker, attendanceDate);
+              const currentAttendance = getEffectiveStatus(worker);
+              const isDirty = Object.prototype.hasOwnProperty.call(pendingAttendance, worker._id);
 
               return (
-                <article key={worker._id} className="worker-record-card">
+                <article key={worker._id} className={`worker-record-card ${isDirty ? "has-unsaved-card" : ""}`}>
                   <header className="worker-card-header">
                     <div>
                       <div className="worker-card-title-row">
@@ -631,46 +877,65 @@ export default function WorkerManagement() {
                     </div>
                   </header>
 
-                  {/* 1-Click Instant Attendance Action Strip */}
+                  {/* Checkbox Attendance Selection Strip (Saves ONLY when Submit is clicked) */}
                   <div className="worker-actions-strip">
                     <div className="instant-att-box">
                       <span className="instant-att-label">
-                        Mark for {dateLabel(attendanceDate)}:
+                        {t("Mark for", "हाजिरी:")} {dateLabel(attendanceDate)}{" "}
+                        {isDirty ? (
+                          <span className="att-state-badge unsaved">
+                            {t("Unsaved — Click Submit", "सेव नहीं हुआ")}
+                          </span>
+                        ) : savedAttendance ? (
+                          <span className="att-state-badge saved">
+                            {t("Saved:", "सेव:")} {attendanceLabels[savedAttendance] || savedAttendance}
+                          </span>
+                        ) : (
+                          <span className="att-state-badge unmarked">
+                            {t("Not Marked", "खाली")}
+                          </span>
+                        )}
                       </span>
-                      <div className="instant-att-group">
-                        <button
-                          type="button"
-                          className={`att-pill pill-present ${
-                            currentAttendance === "present" ? "active" : ""
+                      <div className="att-checkbox-group" role="group" aria-label={`Attendance for ${worker.name}`}>
+                        <label
+                          className={`att-checkbox-label present ${
+                            currentAttendance === "present" ? "checked" : ""
                           }`}
-                          onClick={() => quickMarkAttendance(worker, "present")}
-                          disabled={busy === `att-${worker._id}`}
-                          title="Click to mark Present immediately"
                         >
-                          <CheckCircle2 size={13} /> Present (P)
-                        </button>
-                        <button
-                          type="button"
-                          className={`att-pill pill-half-day ${
-                            currentAttendance === "half-day" ? "active" : ""
+                          <input
+                            type="checkbox"
+                            checked={currentAttendance === "present"}
+                            onChange={() => toggleAttendanceCheckbox(worker, "present")}
+                            disabled={submittingAttendance}
+                          />
+                          <span>{t("Present (P)", "उपस्थित (P)")}</span>
+                        </label>
+                        <label
+                          className={`att-checkbox-label half-day ${
+                            currentAttendance === "half-day" ? "checked" : ""
                           }`}
-                          onClick={() => quickMarkAttendance(worker, "half-day")}
-                          disabled={busy === `att-${worker._id}`}
-                          title="Click to mark Half-Day immediately"
                         >
-                          <Clock size={13} /> Half-Day (H)
-                        </button>
-                        <button
-                          type="button"
-                          className={`att-pill pill-absent ${
-                            currentAttendance === "absent" ? "active" : ""
+                          <input
+                            type="checkbox"
+                            checked={currentAttendance === "half-day"}
+                            onChange={() => toggleAttendanceCheckbox(worker, "half-day")}
+                            disabled={submittingAttendance}
+                          />
+                          <span>{t("Half-Day (H)", "आधा दिन (H)")}</span>
+                        </label>
+                        <label
+                          className={`att-checkbox-label absent ${
+                            currentAttendance === "absent" ? "checked" : ""
                           }`}
-                          onClick={() => quickMarkAttendance(worker, "absent")}
-                          disabled={busy === `att-${worker._id}`}
-                          title="Click to mark Absent immediately"
                         >
-                          <AlertCircle size={13} /> Absent (A)
-                        </button>
+                          <input
+                            type="checkbox"
+                            checked={currentAttendance === "absent"}
+                            onChange={() => toggleAttendanceCheckbox(worker, "absent")}
+                            disabled={submittingAttendance}
+                          />
+                          <span>{t("Absent (A)", "अनुपस्थित (A)")}</span>
+                        </label>
                       </div>
                     </div>
 
@@ -769,7 +1034,7 @@ export default function WorkerManagement() {
 
       {/* Complete Monthly Attendance Table Modal */}
       {modalWorker && (
-        <div className="attendance-modal-backdrop" onClick={() => setModalWorker(null)}>
+        <div className="attendance-modal-backdrop" onClick={closeAttendanceModal}>
           <div
             className="attendance-modal-content"
             onClick={(e) => e.stopPropagation()}
@@ -792,7 +1057,7 @@ export default function WorkerManagement() {
               <button
                 type="button"
                 className="modal-close-btn"
-                onClick={() => setModalWorker(null)}
+                onClick={closeAttendanceModal}
                 aria-label="Close modal"
               >
                 <X size={20} />
@@ -869,15 +1134,34 @@ export default function WorkerManagement() {
                     </thead>
                     <tbody>
                       {modalCalendar.days.map((day) => {
+                        const isRowDirty = Object.prototype.hasOwnProperty.call(
+                          modalPendingAttendance,
+                          day.dateStr
+                        );
+                        const effectiveStatus = isRowDirty
+                          ? modalPendingAttendance[day.dateStr]
+                          : day.status;
+                        const effectiveCredit =
+                          effectiveStatus === "present"
+                            ? 1
+                            : effectiveStatus === "half-day"
+                            ? 0.5
+                            : 0;
+
                         return (
                           <tr
                             key={day.dateStr}
-                            className={`day-row ${day.status} ${
+                            className={`day-row ${effectiveStatus} ${
                               day.isSunday ? "sunday-row" : ""
-                            }`}
+                            } ${isRowDirty ? "modal-row-unsaved" : ""}`}
                           >
                             <td>
                               <strong>{day.dateFormatted}</strong>
+                              {isRowDirty && (
+                                <span className="att-state-badge unsaved" style={{ marginLeft: "6px" }}>
+                                  {t("Unsaved", "असेव्ड")}
+                                </span>
+                              )}
                             </td>
                             <td>
                               <span className="day-name">
@@ -885,32 +1169,32 @@ export default function WorkerManagement() {
                               </span>
                             </td>
                             <td>
-                              {day.status === "present" && (
+                              {effectiveStatus === "present" && (
                                 <span className="att-chip present">
                                   <CheckCircle2 size={12} /> {t("Present", "उपस्थित")}
                                 </span>
                               )}
-                              {day.status === "half-day" && (
+                              {effectiveStatus === "half-day" && (
                                 <span className="att-chip half-day">
                                   <Clock size={12} /> {t("Half-Day", "आधा दिन")}
                                 </span>
                               )}
-                              {day.status === "absent" && (
+                              {effectiveStatus === "absent" && (
                                 <span className="att-chip absent">
                                   <AlertCircle size={12} /> {t("Absent", "अनुपस्थित")}
                                 </span>
                               )}
-                              {day.status === "sunday" && (
+                              {effectiveStatus === "sunday" && (
                                 <span className="att-chip sunday">
                                   {t("Sunday Holiday", "रविवार अवकाश")}
                                 </span>
                               )}
-                              {day.status === "upcoming" && (
+                              {effectiveStatus === "upcoming" && (
                                 <span className="att-chip upcoming">
                                   {t("Upcoming", "आने वाला दिन")}
                                 </span>
                               )}
-                              {day.status === "unmarked" && (
+                              {effectiveStatus === "unmarked" && (
                                 <span className="att-chip unmarked">
                                   {t("Not Marked", "खाली")}
                                 </span>
@@ -918,49 +1202,62 @@ export default function WorkerManagement() {
                             </td>
                             <td>
                               <strong>
-                                {day.workCredit === 1
+                                {effectiveCredit === 1
                                   ? "1.0 Day"
-                                  : day.workCredit === 0.5
+                                  : effectiveCredit === 0.5
                                   ? "0.5 Day"
                                   : "0 Day"}
                               </strong>
                             </td>
                             <td>
-                              <div className="modal-day-actions">
-                                <button
-                                  type="button"
-                                  className={`mini-pill p ${
-                                    day.status === "present" ? "active" : ""
-                                  }`}
-                                  onClick={() => markDateInModal(day.dateStr, "present")}
-                                  disabled={busy === `modal-att-${day.dateStr}`}
-                                  title={t("Mark Present", "उपस्थित लगाएं")}
-                                >
-                                  P
-                                </button>
-                                <button
-                                  type="button"
-                                  className={`mini-pill h ${
-                                    day.status === "half-day" ? "active" : ""
-                                  }`}
-                                  onClick={() => markDateInModal(day.dateStr, "half-day")}
-                                  disabled={busy === `modal-att-${day.dateStr}`}
-                                  title={t("Mark Half-Day", "आधा दिन लगाएं")}
-                                >
-                                  H
-                                </button>
-                                <button
-                                  type="button"
-                                  className={`mini-pill a ${
-                                    day.status === "absent" ? "active" : ""
-                                  }`}
-                                  onClick={() => markDateInModal(day.dateStr, "absent")}
-                                  disabled={busy === `modal-att-${day.dateStr}`}
-                                  title={t("Mark Absent", "अनुपस्थित लगाएं")}
-                                >
-                                  A
-                                </button>
-                              </div>
+                              {day.isFuture ? (
+                                <span className="modal-future-dash">—</span>
+                              ) : (
+                                <div className="modal-checkbox-actions">
+                                  <label
+                                    className={`mini-check p ${
+                                      effectiveStatus === "present" ? "checked" : ""
+                                    }`}
+                                    title={t("Mark Present", "उपस्थित चुनें")}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={effectiveStatus === "present"}
+                                      onChange={() => toggleModalCheckbox(day, "present")}
+                                      disabled={modalSubmitting}
+                                    />
+                                    <span>P</span>
+                                  </label>
+                                  <label
+                                    className={`mini-check h ${
+                                      effectiveStatus === "half-day" ? "checked" : ""
+                                    }`}
+                                    title={t("Mark Half-Day", "आधा दिन चुनें")}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={effectiveStatus === "half-day"}
+                                      onChange={() => toggleModalCheckbox(day, "half-day")}
+                                      disabled={modalSubmitting}
+                                    />
+                                    <span>H</span>
+                                  </label>
+                                  <label
+                                    className={`mini-check a ${
+                                      effectiveStatus === "absent" ? "checked" : ""
+                                    }`}
+                                    title={t("Mark Absent", "अनुपस्थित चुनें")}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={effectiveStatus === "absent"}
+                                      onChange={() => toggleModalCheckbox(day, "absent")}
+                                      disabled={modalSubmitting}
+                                    />
+                                    <span>A</span>
+                                  </label>
+                                </div>
+                              )}
                             </td>
                           </tr>
                         );
@@ -973,18 +1270,48 @@ export default function WorkerManagement() {
 
             <div className="attendance-modal-footer">
               <span className="modal-legend-note">
-                {t(
-                  "Tip: Click P, H, or A on any date row to immediately update that day's attendance.",
-                  "सुझाव: किसी भी तारीख की हाजिरी बदलने के लिए P, H, या A बटन दबाएं।"
-                )}
+                {modalUnsavedCount > 0
+                  ? t(
+                      `${modalUnsavedCount} unsaved change(s). Click 'Submit Attendance' to save.`,
+                      `${modalUnsavedCount} बदलाव सेव नहीं हुए। सेव करने के लिए 'हाजिरी सबमिट करें' दबाएं।`
+                    )
+                  : t(
+                      "Check P, H, or A checkboxes and click 'Submit Attendance' to save changes.",
+                      "किसी भी तारीख पर P, H या A चेकबॉक्स चुनें और सेव करने के लिए 'हाजिरी सबमिट करें' दबाएं।"
+                    )}
               </span>
-              <button
-                type="button"
-                className="btn btn-dark btn-sm"
-                onClick={() => setModalWorker(null)}
-              >
-                {t("Close Sheet", "बंद करें")}
-              </button>
+              <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
+                {modalUnsavedCount > 0 && (
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={() => setModalPendingAttendance({})}
+                    disabled={modalSubmitting}
+                  >
+                    {t("Reset", "रीसेट")}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="btn btn-gold btn-sm"
+                  onClick={submitModalAttendance}
+                  disabled={modalUnsavedCount === 0 || modalSubmitting}
+                >
+                  <Save size={14} />{" "}
+                  {modalSubmitting
+                    ? t("Saving...", "सेव हो रहा है...")
+                    : modalUnsavedCount > 0
+                    ? t(`Submit Attendance (${modalUnsavedCount})`, `हाजिरी सबमिट करें (${modalUnsavedCount})`)
+                    : t("Submit Attendance", "हाजिरी सबमिट करें")}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-dark btn-sm"
+                  onClick={closeAttendanceModal}
+                >
+                  {t("Close Sheet", "बंद करें")}
+                </button>
+              </div>
             </div>
           </div>
         </div>

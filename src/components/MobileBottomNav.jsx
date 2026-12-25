@@ -19,13 +19,12 @@ export default function MobileBottomNav({ sidebarOpen, setSidebarOpen }) {
     [
       "/workers",
       "/staff",
+      "/admins",
       "/quotations",
       "/returns-refunds",
       "/inventory",
       "/offline-sales",
       "/archived-orders",
-      "/shares",
-      "/reviews",
     ].some((path) => location.pathname === path);
 
   return (
