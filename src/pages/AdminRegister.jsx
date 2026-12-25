@@ -210,8 +210,11 @@ export default function AdminRegister() {
   };
 
   const handleDeleteAdmin = async (admin) => {
+    const extraNote = admin.isPermanent
+      ? " (Note: This is a permanent admin email and can be re-registered anytime from this page.)"
+      : "";
     const confirmed = window.confirm(
-      `Remove admin access and delete ${admin.email}? This action cannot be undone.`
+      `Remove admin access and permanently delete ${admin.email}?${extraNote} This action cannot be undone.`
     );
     if (!confirmed) return;
 
@@ -448,8 +451,8 @@ export default function AdminRegister() {
               </h3>
               <small>
                 {t(
-                  "Permanent admins are protected and cannot be deleted.",
-                  "स्थायी एडमिन सुरक्षित हैं और इन्हें हटाया नहीं जा सकता।"
+                  "Manage passwords or delete any other admin account. Your own active session cannot be deleted.",
+                  "किसी भी अन्य एडमिन का पासवर्ड बदलें या अकाउंट हटाएं। अपना सक्रिय लॉगिन अकाउंट आप डिलीट नहीं कर सकते।"
                 )}
               </small>
             </div>
@@ -519,7 +522,7 @@ export default function AdminRegister() {
                         {t("Change Password", "पासवर्ड बदलें")}
                       </button>
 
-                      {!admin.isPermanent && !isSelf ? (
+                      {!isSelf && admins.length > 1 ? (
                         <button
                           type="button"
                           className="btn btn-danger btn-sm"
@@ -534,16 +537,12 @@ export default function AdminRegister() {
                       ) : (
                         <span
                           className="admin-protected-label"
-                          title={
-                            admin.isPermanent
-                              ? "Permanent admin account cannot be deleted"
-                              : "You cannot delete your own active session"
-                          }
+                          title="You cannot delete your own active session or the last remaining admin"
                         >
                           <Lock size={12} />
-                          {admin.isPermanent
-                            ? t("Protected", "सुरक्षित")
-                            : t("Active Session", "सक्रिय खाता")}
+                          {isSelf
+                            ? t("Active Session", "सक्रिय खाता")
+                            : t("Last Admin", "अंतिम एडमिन")}
                         </span>
                       )}
                     </div>
