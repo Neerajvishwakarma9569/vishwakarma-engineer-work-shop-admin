@@ -107,6 +107,10 @@ export default function WorkerManagement() {
   const [modalPendingAttendance, setModalPendingAttendance] = useState({});
   const [modalSubmitting, setModalSubmitting] = useState(false);
 
+  // Register New Worker Modal State
+  const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
+  const [registerModalError, setRegisterModalError] = useState("");
+
   // Direct Payment Modal State
   const [paymentModalWorker, setPaymentModalWorker] = useState(null);
   const [payMethod, setPayMethod] = useState("cash");
@@ -443,21 +447,34 @@ export default function WorkerManagement() {
     }
   };
 
+  const openRegisterModal = () => {
+    setRegisterModalError("");
+    setIsRegisterModalOpen(true);
+  };
+
+  const closeRegisterModal = () => {
+    if (busy === "create-worker") return;
+    setRegisterModalError("");
+    setIsRegisterModalOpen(false);
+  };
+
   const createWorker = async (event) => {
     event.preventDefault();
     setBusy("create-worker");
     setNotice("");
     setError("");
+    setRegisterModalError("");
     try {
       await api.post("/workers", {
         ...workerForm,
         monthlySalary: Number(workerForm.monthlySalary),
       });
       setWorkerForm(blankWorker);
-      setNotice("Worker profile created successfully.");
+      setIsRegisterModalOpen(false);
+      setNotice(t("Worker profile created successfully.", "नया कर्मचारी सफलतापूर्वक रजिस्टर हो गया।"));
       await loadRecords();
     } catch (requestError) {
-      setError(requestError.response?.data?.message || "Could not create worker.");
+      setRegisterModalError(requestError.response?.data?.message || "Could not create worker.");
     } finally {
       setBusy("");
     }
@@ -583,6 +600,14 @@ export default function WorkerManagement() {
               onChange={(event) => handleAttendanceDateChange(event.target.value)}
             />
           </label>
+          <button
+            type="button"
+            className="btn btn-gold btn-register-worker-trigger"
+            onClick={openRegisterModal}
+          >
+            <UserPlus size={16} />
+            <span>{t("Register New Worker", "नया कर्मचारी जोड़ें")}</span>
+          </button>
         </div>
       </div>
 
@@ -629,130 +654,7 @@ export default function WorkerManagement() {
         </div>
       </div>
 
-      <div className="worker-admin-layout">
-        <form className="worker-create-form" onSubmit={createWorker}>
-          <h3><UserPlus size={18} /> {t("Register New Worker", "नया कर्मचारी जोड़ें")}</h3>
-
-          <label>
-            Worker Name *
-            <input
-              type="text"
-              required
-              placeholder="e.g. Ramesh Kumar"
-              value={workerForm.name}
-              onChange={(e) => setWorkerForm({ ...workerForm, name: e.target.value })}
-            />
-          </label>
-
-          <label>
-            Phone Number *
-            <input
-              type="tel"
-              required
-              placeholder="10 digit mobile"
-              value={workerForm.phone}
-              onChange={(e) => setWorkerForm({ ...workerForm, phone: e.target.value })}
-            />
-          </label>
-
-          <label>
-            Job Title / Specialization *
-            <input
-              type="text"
-              required
-              placeholder="e.g. Master Welder, Grinder, Painter"
-              value={workerForm.jobTitle}
-              onChange={(e) => setWorkerForm({ ...workerForm, jobTitle: e.target.value })}
-            />
-          </label>
-
-          <label>
-            Monthly Fixed Salary (₹) *
-            <input
-              type="number"
-              min="0"
-              required
-              placeholder="e.g. 18000"
-              value={workerForm.monthlySalary}
-              onChange={(e) => setWorkerForm({ ...workerForm, monthlySalary: e.target.value })}
-            />
-          </label>
-
-          <label>
-            Residential Address
-            <textarea
-              rows={2}
-              placeholder="Village, town, landmark..."
-              value={workerForm.address}
-              onChange={(e) => setWorkerForm({ ...workerForm, address: e.target.value })}
-            />
-          </label>
-
-          <label>
-            Alternate Phone
-            <input
-              type="tel"
-              value={workerForm.alternatePhone}
-              onChange={(e) => setWorkerForm({ ...workerForm, alternatePhone: e.target.value })}
-            />
-          </label>
-
-          <label>
-            Emergency Contact Name
-            <input
-              type="text"
-              value={workerForm.emergencyContactName}
-              onChange={(e) => setWorkerForm({ ...workerForm, emergencyContactName: e.target.value })}
-            />
-          </label>
-
-          <label>
-            Emergency Contact Phone
-            <input
-              type="tel"
-              value={workerForm.emergencyContactPhone}
-              onChange={(e) => setWorkerForm({ ...workerForm, emergencyContactPhone: e.target.value })}
-            />
-          </label>
-
-          <label>
-            UPI ID
-            <input
-              type="text"
-              placeholder="e.g. ramesh@okaxis"
-              value={workerForm.upiId}
-              onChange={(e) => setWorkerForm({ ...workerForm, upiId: e.target.value })}
-            />
-          </label>
-
-          <div className="worker-portal-account-section">
-            <span className="account-section-heading">Worker Dashboard Login (Optional)</span>
-            <p className="account-section-desc">Provide login credentials now so the worker can log in and view their attendance & payments.</p>
-            <label>
-              Login Email
-              <input
-                type="email"
-                placeholder="e.g. worker@example.com"
-                value={workerForm.email}
-                onChange={(e) => setWorkerForm({ ...workerForm, email: e.target.value })}
-              />
-            </label>
-            <label>
-              Login Password (min 6 characters)
-              <input
-                type="password"
-                placeholder="At least 6 characters"
-                value={workerForm.password}
-                onChange={(e) => setWorkerForm({ ...workerForm, password: e.target.value })}
-              />
-            </label>
-          </div>
-
-          <button type="submit" className="btn btn-gold full" disabled={busy === "create-worker"}>
-            {busy === "create-worker" ? "Saving..." : "Add Worker"}
-          </button>
-        </form>
-
+      <div className="worker-admin-layout full-width">
         <section className="worker-records">
           <div className={`attendance-submit-bar ${unsavedCount > 0 ? "has-unsaved" : ""}`}>
             <div className="attendance-submit-info">
@@ -817,7 +719,15 @@ export default function WorkerManagement() {
           ) : !report?.workers?.length ? (
             <div className="empty-state">
               <Users size={36} />
-              <p>No workers registered yet. Use the form on the left to add one.</p>
+              <p>{t("No workers registered yet. Click 'Register New Worker' to add one.", "अभी कोई कर्मचारी रजिस्टर नहीं है। जोड़ने के लिए 'नया कर्मचारी जोड़ें' बटन दबाएं।")}</p>
+              <button
+                type="button"
+                className="btn btn-gold btn-sm"
+                onClick={openRegisterModal}
+                style={{ marginTop: "10px", display: "inline-flex", alignItems: "center", gap: "6px" }}
+              >
+                <UserPlus size={15} /> {t("Register New Worker", "नया कर्मचारी जोड़ें")}
+              </button>
             </div>
           ) : (
             report.workers.map((worker) => {
@@ -1441,6 +1351,201 @@ export default function WorkerManagement() {
                   {busy === "modal-payment"
                     ? t("Recording Payment...", "भुगतान दर्ज हो रहा है...")
                     : t("Confirm & Save Payment", "भुगतान दर्ज करें")}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Register New Worker Modal */}
+      {isRegisterModalOpen && (
+        <div
+          className="attendance-modal-backdrop"
+          onClick={closeRegisterModal}
+        >
+          <div
+            className="attendance-modal-content register-worker-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="attendance-modal-header">
+              <div className="modal-title-group">
+                <span className="eyebrow gold">{t("NEW STAFF REGISTRATION", "नया कर्मचारी पंजीकरण")}</span>
+                <h2>{t("Register New Worker", "नया कर्मचारी जोड़ें")}</h2>
+                <div className="modal-worker-meta">
+                  <span>{t("Add worker profile, fixed monthly salary & optional portal login", "कर्मचारी विवरण, मासिक वेतन और वैकल्पिक लॉगिन जोड़ें")}</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={closeRegisterModal}
+                aria-label="Close modal"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <form className="worker-register-modal-form" onSubmit={createWorker}>
+              <div className="worker-register-modal-body">
+                {registerModalError && (
+                  <div className="error-message" role="alert" style={{ marginBottom: "4px" }}>
+                    <AlertCircle size={18} />
+                    <span>{registerModalError}</span>
+                  </div>
+                )}
+
+                <div className="modal-two-fields">
+                  <label>
+                    {t("Worker Name *", "कर्मचारी का नाम *")}
+                    <input
+                      type="text"
+                      required
+                      autoFocus
+                      placeholder="e.g. Ramesh Kumar"
+                      value={workerForm.name}
+                      onChange={(e) => setWorkerForm({ ...workerForm, name: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    {t("Phone Number *", "मोबाइल नंबर *")}
+                    <input
+                      type="tel"
+                      required
+                      placeholder="10 digit mobile"
+                      value={workerForm.phone}
+                      onChange={(e) => setWorkerForm({ ...workerForm, phone: e.target.value })}
+                    />
+                  </label>
+                </div>
+
+                <div className="modal-two-fields">
+                  <label>
+                    {t("Job Title / Specialization *", "काम / पद *")}
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. Master Welder, Grinder, Painter"
+                      value={workerForm.jobTitle}
+                      onChange={(e) => setWorkerForm({ ...workerForm, jobTitle: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    {t("Monthly Fixed Salary (₹) *", "मासिक वेतन (₹) *")}
+                    <input
+                      type="number"
+                      min="1"
+                      required
+                      placeholder="e.g. 18000"
+                      value={workerForm.monthlySalary}
+                      onChange={(e) => setWorkerForm({ ...workerForm, monthlySalary: e.target.value })}
+                    />
+                  </label>
+                </div>
+
+                <label>
+                  {t("Residential Address", "पता")}
+                  <textarea
+                    rows={2}
+                    placeholder="Village, town, landmark..."
+                    value={workerForm.address}
+                    onChange={(e) => setWorkerForm({ ...workerForm, address: e.target.value })}
+                  />
+                </label>
+
+                <div className="modal-two-fields">
+                  <label>
+                    {t("Alternate Phone", "वैकल्पिक फोन")}
+                    <input
+                      type="tel"
+                      placeholder="Optional"
+                      value={workerForm.alternatePhone}
+                      onChange={(e) => setWorkerForm({ ...workerForm, alternatePhone: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    {t("UPI ID", "यूपीआई आईडी")}
+                    <input
+                      type="text"
+                      placeholder="e.g. ramesh@okaxis"
+                      value={workerForm.upiId}
+                      onChange={(e) => setWorkerForm({ ...workerForm, upiId: e.target.value })}
+                    />
+                  </label>
+                </div>
+
+                <div className="modal-two-fields">
+                  <label>
+                    {t("Emergency Contact Name", "आपातकालीन संपर्क नाम")}
+                    <input
+                      type="text"
+                      placeholder="Optional"
+                      value={workerForm.emergencyContactName}
+                      onChange={(e) => setWorkerForm({ ...workerForm, emergencyContactName: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    {t("Emergency Contact Phone", "आपातकालीन संपर्क नंबर")}
+                    <input
+                      type="tel"
+                      placeholder="Optional"
+                      value={workerForm.emergencyContactPhone}
+                      onChange={(e) => setWorkerForm({ ...workerForm, emergencyContactPhone: e.target.value })}
+                    />
+                  </label>
+                </div>
+
+                <div className="worker-portal-account-section" style={{ margin: "4px 0 0" }}>
+                  <span className="account-section-heading">
+                    {t("Worker Dashboard Login (Optional)", "कर्मचारी लॉगिन खाता (वैकल्पिक)")}
+                  </span>
+                  <p className="account-section-desc">
+                    {t(
+                      "Provide login credentials now so the worker can log in and view their attendance & payments.",
+                      "यदि आप चाहें तो अभी लॉगिन ईमेल और पासवर्ड बना सकते हैं ताकि कर्मचारी अपनी हाजिरी और वेतन देख सके।"
+                    )}
+                  </p>
+                  <div className="modal-two-fields">
+                    <label>
+                      {t("Login Email", "लॉगिन ईमेल")}
+                      <input
+                        type="email"
+                        placeholder="e.g. worker@example.com"
+                        value={workerForm.email}
+                        onChange={(e) => setWorkerForm({ ...workerForm, email: e.target.value })}
+                      />
+                    </label>
+                    <label>
+                      {t("Login Password (min 6 chars)", "पासवर्ड (कम से कम 6 अक्षर)")}
+                      <input
+                        type="password"
+                        placeholder="At least 6 characters"
+                        value={workerForm.password}
+                        onChange={(e) => setWorkerForm({ ...workerForm, password: e.target.value })}
+                      />
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div className="attendance-modal-footer">
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  onClick={closeRegisterModal}
+                  disabled={busy === "create-worker"}
+                >
+                  {t("Cancel", "रद्द करें")}
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-gold"
+                  disabled={busy === "create-worker"}
+                >
+                  <UserPlus size={15} />{" "}
+                  {busy === "create-worker"
+                    ? t("Saving Worker...", "सेव हो रहा है...")
+                    : t("Register Worker", "कर्मचारी रजिस्टर करें")}
                 </button>
               </div>
             </form>

@@ -107,6 +107,20 @@
   align-items: flex-start;
 }
 
+.worker-admin-layout.full-width {
+  grid-template-columns: 1fr;
+}
+
+.btn-register-worker-trigger {
+  align-self: flex-end;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+
 .worker-create-form {
   background: #ffffff;
   border: 1px solid var(--line);
@@ -1107,5 +1121,71 @@
   }
   .worker-period-controls label {
     width: 100%;
+  }
+  .btn-register-worker-trigger {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* --- Register New Worker Modal --- */
+.register-worker-modal {
+  max-width: 720px;
+}
+
+.worker-register-modal-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.worker-register-modal-body {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  max-height: 62vh;
+}
+
+.worker-register-modal-body label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+.worker-register-modal-body input,
+.worker-register-modal-body textarea {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  font-size: 13px;
+  background: #ffffff;
+}
+
+.worker-register-modal-body input {
+  height: 40px;
+}
+
+.worker-register-modal-body input:focus,
+.worker-register-modal-body textarea:focus {
+  outline: none;
+  border-color: #d97706;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.14);
+}
+
+@media (max-width: 640px) {
+  .worker-register-modal-body {
+    padding: 16px;
+  }
+  .modal-two-fields {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 }
